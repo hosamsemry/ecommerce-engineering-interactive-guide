@@ -4,58 +4,91 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ecommerce Engineering — Interactive Video Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="interactive-video/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="app-shell">
     <!-- Top Studio Header -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-logo">EE</div>
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </div>
         <div>
-          <h1>Ecommerce Engineering: Interactive Video Guide</h1>
-          <p>All 30 Chapters · 10 Narrated Modules · Live Simulators · Quizzes · Neural Voiceover + SFX</p>
+          <div class="brand-title-row">
+            <h1>Ecommerce Engineering</h1>
+            <span class="version-pill">30 Chapters · 74 Beats</span>
+          </div>
+          <p>Interactive Video Guide · Neural Voiceover · 10 Simulators · 22 Interview Q&amp;As</p>
         </div>
       </div>
+
       <div class="topbar-right">
-        <canvas id="waveform-canvas" width="120" height="28" title="Voiceover Audio Level"></canvas>
-        <div class="stat-pill" id="course-progress">0 / 10 Modules Watched</div>
-        <div class="stat-pill accent" id="quiz-score-badge">Quiz: 0/20</div>
+        <div class="course-meter" title="Course completion progress">
+          <div class="course-meter-top">
+            <span id="course-progress">0 / 10 Modules</span>
+            <span class="accent-text mono" id="course-pct">0%</span>
+          </div>
+          <div class="course-meter-track">
+            <div class="course-meter-fill" id="course-meter-fill"></div>
+          </div>
+        </div>
+        <button class="stat-pill accent clickable" id="quiz-score-badge" title="Open module quiz (Q)">Quiz: 0/20</button>
+        <button class="icon-chip" id="btn-theater" title="Theater Mode (T)">⛶ Theater</button>
+        <button class="icon-chip" id="btn-shortcuts" title="Keyboard Shortcuts (?)">?</button>
       </div>
     </header>
 
     <!-- Main Player + Chapters Workspace -->
-    <main class="workspace">
+    <main class="workspace" id="workspace">
       <section class="player-col">
-        <!-- View Mode Tabs -->
+        <!-- View Mode Tabs & Active Module Pill -->
         <div class="mode-bar">
-          <div class="mode-tabs">
-            <button class="mode-tab active" data-mode="video">🎬 Video Stage</button>
-            <button class="mode-tab" data-mode="lab">⚡ Interactive Lab</button>
-            <button class="mode-tab" data-mode="quiz">📝 Quiz</button>
-            <button class="mode-tab" data-mode="interview">🎯 Interview (22)</button>
-            <button class="mode-tab" data-mode="notes">📖 Notes</button>
+          <div class="mode-tabs" role="tablist">
+            <button class="mode-tab active" data-mode="video" role="tab">🎬 Video</button>
+            <button class="mode-tab" data-mode="lab" role="tab">⚡ Interactive Lab</button>
+            <button class="mode-tab" data-mode="quiz" role="tab">📝 Quiz</button>
+            <button class="mode-tab" data-mode="interview" role="tab">🎯 Interview <span class="tab-count">22</span></button>
+            <button class="mode-tab" data-mode="notes" role="tab">📖 Transcript</button>
           </div>
           <div class="stage-meta">
+            <canvas id="waveform-canvas" width="96" height="24" title="Voiceover Audio Level"></canvas>
             <span class="stage-module-tag" id="stage-module-tag">Module 1 of 10</span>
-            <span class="stage-module-title" id="stage-module-title">Domains & Business Vocabulary</span>
+            <span class="stage-module-title" id="stage-module-title">Domains &amp; Business Vocabulary</span>
           </div>
         </div>
 
         <!-- 16:9 Cinema Stage -->
         <div class="video-stage" id="video-stage">
+          <!-- Subtle Ambient Particle Canvas -->
+          <canvas class="ambient-canvas" id="ambient-canvas"></canvas>
+
+          <!-- Main Kinetic Scene Content -->
           <div class="scene-content" id="scene-content"></div>
 
-          <!-- Synchronized Captions -->
+          <!-- Center Play/Pause Ripple HUD -->
+          <div class="hud-ripple" id="hud-ripple" aria-hidden="true"></div>
+
+          <!-- Synchronized Cinema Captions -->
           <div class="subtitle-bar" id="subtitle-bar">
             <span class="subtitle-text" id="subtitle-text">Press Play to start the narrated interactive video.</span>
           </div>
 
           <!-- Initial Play Overlay -->
           <div class="big-play-overlay" id="big-play-overlay">
-            <div>
-              <div class="big-play-circle">▶</div>
-              <div class="big-play-caption">Start Interactive Video with Sound</div>
+            <div class="big-play-stack">
+              <div class="big-play-ring">
+                <div class="big-play-circle">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                </div>
+              </div>
+              <div class="big-play-title" id="big-play-title">Start Module 1: Domains &amp; Business Vocabulary</div>
+              <div class="big-play-caption">Neural voiceover + Web Audio SFX · Click anywhere or press Space</div>
             </div>
           </div>
 
@@ -67,30 +100,55 @@
           <div class="end-banner hidden" id="end-banner"></div>
         </div>
 
-        <!-- Video Player Timeline & Audio Mixer Controls -->
+        <!-- Video Player Timeline & Transport Controls -->
         <div class="controls-panel">
-          <div class="progress-bar" id="progress-bar" title="Click to seek">
-            <div class="progress-fill" id="progress-fill"></div>
-            <div class="cue-markers" id="cue-markers"></div>
+          <div class="timeline-wrap">
+            <div class="timeline-tooltip hidden" id="timeline-tooltip">
+              <span class="mono accent-text" id="tt-time">0:00</span>
+              <span id="tt-title">Beat Title</span>
+            </div>
+            <div class="progress-bar" id="progress-bar" title="Click or drag to seek">
+              <div class="progress-hover-fill" id="progress-hover-fill"></div>
+              <div class="progress-fill" id="progress-fill">
+                <span class="progress-thumb"></span>
+              </div>
+              <div class="cue-markers" id="cue-markers"></div>
+            </div>
           </div>
 
           <div class="controls-row">
             <div class="ctrl-group">
-              <button class="ctrl-btn" id="btn-prev" title="Previous Module">⏮</button>
-              <button class="ctrl-btn" id="btn-back10" title="Back 10s">-10s</button>
+              <button class="ctrl-btn" id="btn-prev" title="Previous Module (Shift+P)">⏮</button>
+              <button class="ctrl-btn" id="btn-prev-beat" title="Previous Beat ([)">⟨ Beat</button>
+              <button class="ctrl-btn" id="btn-back10" title="Back 10s (←)">-10s</button>
               <button class="ctrl-btn primary" id="btn-play" title="Play / Pause (Space)">▶</button>
-              <button class="ctrl-btn" id="btn-fwd10" title="Forward 10s">+10s</button>
-              <button class="ctrl-btn" id="btn-next" title="Next Module">⏭</button>
+              <button class="ctrl-btn" id="btn-fwd10" title="Forward 10s (→)">+10s</button>
+              <button class="ctrl-btn" id="btn-next-beat" title="Next Beat (])">Beat ⟩</button>
+              <button class="ctrl-btn" id="btn-next" title="Next Module (Shift+N)">⏭</button>
               <span class="time-label" id="time-label">0:00 / 0:00</span>
             </div>
 
             <div class="ctrl-group">
-              <div class="mixer-group">
-                <label title="Voiceover Volume">🎙 <input type="range" id="voice-vol" min="0" max="1" step="0.05" value="1" /></label>
-                <label title="Sound Effects Volume">🔔 <input type="range" id="sfx-vol" min="0" max="1" step="0.05" value="0.55" /></label>
+              <!-- Compact Audio Mixer Popover -->
+              <div class="mixer-anchor">
+                <button class="ctrl-btn" id="btn-mixer" title="Audio Mixer">🎚️ Audio</button>
+                <div class="mixer-popover hidden" id="mixer-popover">
+                  <div class="mixer-pop-title">Studio Sound Mixer</div>
+                  <label class="mixer-slider-row">
+                    <span>🎙 Voiceover</span>
+                    <input type="range" id="voice-vol" min="0" max="1" step="0.05" value="1" />
+                  </label>
+                  <label class="mixer-slider-row">
+                    <span>🔔 UI &amp; Lab SFX</span>
+                    <input type="range" id="sfx-vol" min="0" max="1" step="0.05" value="0.55" />
+                  </label>
+                  <div class="mixer-pop-actions">
+                    <button class="ctrl-btn" id="btn-ambient" style="flex:1">🎵 Ambient Pad: OFF</button>
+                    <button class="ctrl-btn" id="btn-mute" title="Mute All (M)">🔊</button>
+                  </div>
+                </div>
               </div>
-              <button class="ctrl-btn" id="btn-ambient" title="Toggle Ambient Studio Pad">🎵 Pad</button>
-              <button class="ctrl-btn" id="btn-mute" title="Mute All (M)">🔊</button>
+
               <select class="ctrl-select" id="speed-select" title="Playback Speed">
                 <option value="0.75">0.75×</option>
                 <option value="1" selected>1.0×</option>
@@ -106,17 +164,44 @@
       </section>
 
       <!-- Module Playlist Sidebar -->
-      <aside class="sidebar">
+      <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-          <h2>Course Modules</h2>
-          <span class="mono small accent-text">30 Chapters</span>
+          <div>
+            <h2>Course Playlist</h2>
+            <div class="sidebar-sub" id="sidebar-total-dur">10 Modules · 74 Beats</div>
+          </div>
+          <span class="mono small accent-text">Ch 1–30</span>
         </div>
         <div class="chapter-list" id="chapter-list"></div>
-        <div class="shortcuts-hint">
-          <kbd>Space</kbd> Play/Pause · <kbd>←</kbd><kbd>→</kbd> ±5s · <kbd>L</kbd> Lab · <kbd>Q</kbd> Quiz · <kbd>I</kbd> Interview · <kbd>C</kbd> Captions
-        </div>
       </aside>
     </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal-backdrop hidden" id="shortcuts-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Keyboard Shortcuts</h3>
+        <button class="ctrl-btn" id="close-shortcuts">✕</button>
+      </div>
+      <div class="shortcuts-grid">
+        <div><kbd>Space</kbd><span>Play / Pause</span></div>
+        <div><kbd>←</kbd> <kbd>→</kbd><span>Seek −5s / +5s</span></div>
+        <div><kbd>[</kbd> <kbd>]</kbd><span>Previous / Next Visual Beat</span></div>
+        <div><kbd>L</kbd><span>Toggle Interactive Lab</span></div>
+        <div><kbd>Q</kbd><span>Toggle Module Quiz</span></div>
+        <div><kbd>I</kbd><span>Toggle 22 Interview Q&amp;As</span></div>
+        <div><kbd>N</kbd><span>Toggle Transcript &amp; Notes</span></div>
+        <div><kbd>C</kbd><span>Toggle Captions</span></div>
+        <div><kbd>T</kbd><span>Toggle Theater Mode</span></div>
+        <div><kbd>M</kbd><span>Mute / Unmute All Audio</span></div>
+        <div><kbd>F</kbd><span>Fullscreen Stage</span></div>
+        <div><kbd>?</kbd><span>Show / Hide Shortcuts</span></div>
+      </div>
+    </div>
   </div>
 
   <!-- Scripts (works cleanly via file://, local HTTP, or GitHub Pages) -->

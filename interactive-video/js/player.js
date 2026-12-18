@@ -75,9 +75,39 @@
   const elModuleTag = $("stage-module-tag");
   const elModuleTitle = $("stage-module-title");
   const elWaveCanvas = $("waveform-canvas");
+  const elAmbientCanvas = $("ambient-canvas");
   const elProgressSummary = $("course-progress");
+  const elCoursePct = $("course-pct");
+  const elCourseMeterFill = $("course-meter-fill");
   const elQuizScore = $("quiz-score-badge");
   const elEndBanner = $("end-banner");
+  const elHudRipple = $("hud-ripple");
+  const elBigPlayTitle = $("big-play-title");
+  const elTimelineTooltip = $("timeline-tooltip");
+  const elTtTime = $("tt-time");
+  const elTtTitle = $("tt-title");
+  const elProgressHoverFill = $("progress-hover-fill");
+  const elToast = $("toast");
+  const elShortcutsModal = $("shortcuts-modal");
+  const elMixerPopover = $("mixer-popover");
+  const elWorkspace = $("workspace");
+
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!elToast) return;
+    elToast.textContent = msg;
+    elToast.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elToast.classList.add("hidden"), 1900);
+  }
+
+  function triggerHud(symbol) {
+    if (!elHudRipple) return;
+    elHudRipple.textContent = symbol;
+    elHudRipple.classList.remove("show");
+    void elHudRipple.offsetWidth;
+    elHudRipple.classList.add("show");
+  }
 
   function fmtTime(sec) {
     if (!isFinite(sec) || sec < 0) sec = 0;
@@ -298,7 +328,8 @@
       <h2 class="scene-headline anim-fade">${cue.headline}</h2>
       <div class="scene-visual-body">${bodyHtml}</div>
       <div class="scene-cta-bar">
-        <button class="inline-lab-btn" id="btn-open-lab-inline">⚡ Open Interactive Lab: ${mod.labTitle}</button>
+        <span class="beat-counter">Beat ${cueIdx + 1} / ${totalCues} · Click stage to ${state.playing ? "pause" : "play"}</span>
+        <button class="inline-lab-btn" id="btn-open-lab-inline">⚡ Interactive Lab: ${mod.labTitle}</button>
       </div>
     `;
 
@@ -608,7 +639,17 @@
       btn.onclick = () => loadModule(Number(btn.dataset.idx), true);
     });
 
-    elProgressSummary.textContent = `${state.completedModules.size} / ${modules.length} Modules Watched`;
+    elProgressSummary.textContent = `${state.completedModules.size} / ${modules.length} Modules`;
+    const pct = Math.round((state.completedModules.size / Math.max(1, modules.length)) * 100);
+    if (elCoursePct) elCoursePct.textContent = `${pct}%`;
+    if (elCourseMeterFill) elCourseMeterFill.style.width = `${pct}%`;
+
+    const totalSec = modules.reduce((acc, m) => acc + ((timings[m.id] && timings[m.id].duration) || 0), 0);
+    const totalBeats = modules.reduce((acc, m) => acc + m.cues.length, 0);
+    const subEl = $("sidebar-total-dur");
+    if (subEl && totalSec > 0) {
+      subEl.textContent = `${modules.length} Modules · ${totalBeats} Beats · ${fmtTime(totalSec)}`;
+    }
   }
 
   function updateQuizScore() {
@@ -643,6 +684,7 @@
     document.documentElement.style.setProperty("--accent", mod.accent);
     elModuleTag.textContent = `Module ${mod.index} of ${modules.length} · ${mod.chapters}`;
     elModuleTitle.textContent = mod.title;
+    if (elBigPlayTitle) elBigPlayTitle.textContent = `Module ${mod.index}: ${mod.title}`;
     elEndBanner.classList.add("hidden");
 
     // Load MP3 audio
@@ -889,25 +931,136 @@
   // -------------------------------------------------------------------------
   // Controls & Keyboard Shortcuts
   // -------------------------------------------------------------------------
+  function stepBeat(delta) {
+    const t = currentTiming();
+    if (!t || !t.cues || !t.cues.length) return;
+    const targetIdx = Math.max(0, Math.min(t.cues.length - 1, state.cueIdx + delta));
+    seekTo(t.cues[targetIdx].start + 0.05);
+    sound.playSfx("cue");
+    showToast(`Beat ${targetIdx + 1} / ${t.cues.length}`);
+  }
+
+  function initAmbientCanvas() {
+    if (!elAmbientCanvas) return;
+    const ctx = elAmbientCanvas.getContext("2d");
+    const particles = Array.from({ length: 26 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.00045,
+      vy: (Math.random() - 0.5) * 0.00045,
+      r: 1.2 + Math.random() * 1.8
+    }));
+    function frame() {
+      const w = (elAmbientCanvas.width = elAmbientCanvas.clientWidth || 800);
+      const h = (elAmbientCanvas.height = elAmbientCanvas.clientHeight || 450);
+      ctx.clearRect(0, 0, w, h);
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#38bdf8";
+      const speedMul = state.playing ? 1.5 : 0.45;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x = (p.x + p.vx * speedMul + 1) % 1;
+        p.y = (p.y + p.vy * speedMul + 1) % 1;
+        const px = p.x * w;
+        const py = p.y * h;
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const dx = px - q.x * w;
+          const dy = py - q.y * h;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130) {
+            ctx.strokeStyle = accent;
+            ctx.globalAlpha = (1 - dist / 130) * 0.09;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(q.x * w, q.y * h);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
   function wireControls() {
-    elPlayBtn.onclick = () => (state.playing ? pause() : play());
-    elBigPlay.onclick = () => play();
+    elPlayBtn.onclick = () => {
+      if (state.playing) { pause(); triggerHud("⏸"); }
+      else { play(); triggerHud("▶"); }
+    };
+    elBigPlay.onclick = () => { play(); triggerHud("▶"); };
+
+    // Click empty stage area to toggle play/pause
+    elSceneContent.addEventListener("click", (e) => {
+      if (e.target.closest("button, a, pre, input, select, .cue-dot")) return;
+      if (state.mode !== "video") return;
+      if (state.playing) { pause(); triggerHud("⏸"); }
+      else { play(); triggerHud("▶"); }
+    });
 
     $("btn-prev").onclick = () => loadModule(Math.max(0, state.modIdx - 1), true);
     $("btn-next").onclick = () => loadModule(Math.min(modules.length - 1, state.modIdx + 1), true);
-    $("btn-back10").onclick = () => { seekTo(state.currentTime - 10); sound.playSfx("click"); };
-    $("btn-fwd10").onclick = () => { seekTo(state.currentTime + 10); sound.playSfx("click"); };
+    $("btn-prev-beat").onclick = () => stepBeat(-1);
+    $("btn-next-beat").onclick = () => stepBeat(1);
+    $("btn-back10").onclick = () => { seekTo(state.currentTime - 10); sound.playSfx("click"); triggerHud("↺10"); };
+    $("btn-fwd10").onclick = () => { seekTo(state.currentTime + 10); sound.playSfx("click"); triggerHud("10↻"); };
 
+    // Timeline seek + hover beat preview tooltip
     elProgressBar.onclick = (e) => {
       const rect = elProgressBar.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       seekTo(ratio * state.duration);
       sound.playSfx("click");
     };
+    elProgressBar.addEventListener("mousemove", (e) => {
+      const rect = elProgressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const hoverSec = ratio * state.duration;
+      if (elProgressHoverFill) elProgressHoverFill.style.width = `${ratio * 100}%`;
+      if (elTimelineTooltip) {
+        const mod = currentMod();
+        const t = currentTiming();
+        let hoverCue = 0;
+        for (let i = 0; i < t.cues.length; i++) {
+          if (hoverSec >= t.cues[i].start) hoverCue = i;
+        }
+        elTtTime.textContent = fmtTime(hoverSec);
+        elTtTitle.textContent = (mod.cues[hoverCue] && mod.cues[hoverCue].headline) || mod.title;
+        elTimelineTooltip.style.left = `${Math.max(10, Math.min(90, ratio * 100))}%`;
+        elTimelineTooltip.classList.remove("hidden");
+      }
+    });
+    elProgressBar.addEventListener("mouseleave", () => {
+      if (elProgressHoverFill) elProgressHoverFill.style.width = "0%";
+      if (elTimelineTooltip) elTimelineTooltip.classList.add("hidden");
+    });
+
+    // Audio mixer popover
+    $("btn-mixer").onclick = (e) => {
+      e.stopPropagation();
+      elMixerPopover.classList.toggle("hidden");
+      e.currentTarget.classList.toggle("active", !elMixerPopover.classList.contains("hidden"));
+      sound.playSfx("click");
+    };
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".mixer-anchor") && !elMixerPopover.classList.contains("hidden")) {
+        elMixerPopover.classList.add("hidden");
+        $("btn-mixer").classList.remove("active");
+      }
+    });
 
     $("speed-select").onchange = (e) => {
-      sound.setPlaybackRate(Number(e.target.value));
+      const r = Number(e.target.value);
+      sound.setPlaybackRate(r);
       sound.playSfx("click");
+      showToast(`Playback speed: ${r}×`);
     };
 
     $("btn-captions").onclick = (e) => {
@@ -915,22 +1068,45 @@
       e.currentTarget.classList.toggle("active", state.captionsOn);
       elSubtitleBar.classList.toggle("hidden", !state.captionsOn);
       sound.playSfx("click");
+      showToast(state.captionsOn ? "Captions ON" : "Captions OFF");
     };
 
     $("btn-ambient").onclick = (e) => {
       const next = !sound.ambientEnabled;
       sound.toggleAmbient(next);
       e.currentTarget.classList.toggle("active", next);
+      e.currentTarget.textContent = next ? "🎵 Ambient Pad: ON" : "🎵 Ambient Pad: OFF";
       sound.playSfx("click");
+      showToast(next ? "Ambient studio pad ON" : "Ambient studio pad OFF");
     };
 
     $("btn-mute").onclick = (e) => {
       sound.setMuted(!sound.muted);
       e.currentTarget.textContent = sound.muted ? "🔇" : "🔊";
+      showToast(sound.muted ? "Audio muted" : "Audio unmuted");
     };
 
     $("voice-vol").oninput = (e) => sound.setVoiceVolume(Number(e.target.value));
     $("sfx-vol").oninput = (e) => sound.setSfxVolume(Number(e.target.value));
+
+    $("btn-theater").onclick = (e) => {
+      const on = elWorkspace.classList.toggle("theater");
+      e.currentTarget.classList.toggle("active", on);
+      sound.playSfx("click");
+      showToast(on ? "Theater mode ON" : "Theater mode OFF");
+    };
+
+    $("quiz-score-badge").onclick = () => switchMode(state.mode === "quiz" ? "video" : "quiz");
+
+    const toggleShortcuts = () => {
+      elShortcutsModal.classList.toggle("hidden");
+      sound.playSfx("click");
+    };
+    $("btn-shortcuts").onclick = toggleShortcuts;
+    $("close-shortcuts").onclick = toggleShortcuts;
+    elShortcutsModal.onclick = (e) => {
+      if (e.target === elShortcutsModal) toggleShortcuts();
+    };
 
     $("btn-fullscreen").onclick = () => {
       if (!document.fullscreenElement) {
@@ -947,9 +1123,21 @@
     // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-      if (e.code === "Space") { e.preventDefault(); state.playing ? pause() : play(); }
+      if (e.key === "Escape" && !elShortcutsModal.classList.contains("hidden")) {
+        elShortcutsModal.classList.add("hidden");
+        return;
+      }
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (state.playing) { pause(); triggerHud("⏸"); }
+        else { play(); triggerHud("▶"); }
+      }
       else if (e.code === "ArrowRight") { seekTo(state.currentTime + 5); }
       else if (e.code === "ArrowLeft") { seekTo(state.currentTime - 5); }
+      else if (e.key === "[") { stepBeat(-1); }
+      else if (e.key === "]") { stepBeat(1); }
+      else if (e.key === "?") { toggleShortcuts(); }
+      else if (e.key.toLowerCase() === "t") { $("btn-theater").click(); }
       else if (e.key.toLowerCase() === "c") { $("btn-captions").click(); }
       else if (e.key.toLowerCase() === "l") { switchMode(state.mode === "lab" ? "video" : "lab"); }
       else if (e.key.toLowerCase() === "q") { switchMode(state.mode === "quiz" ? "video" : "quiz"); }
@@ -965,4 +1153,5 @@
   updateQuizScore();
   loadModule(0, false);
   drawWaveform();
+  initAmbientCanvas();
 })();
