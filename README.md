@@ -4,8 +4,8 @@ A practical backend & software engineering reference for building reliable ecomm
 
 ## Contents
 
-- [`ecommerce_engineering_complete_guide.md`](ecommerce_engineering_complete_guide.md) — Complete 30-chapter engineering guide covering Catalog, Pricing, Inventory concurrency, Cart/Checkout, Order State Machines, Payments/Webhooks, Shipping, Returns, Architecture/Outbox, APIs, Security, Testing, Observability, Flash-Sale Scaling, and Mental Models.
-- [`interactive-video/`](interactive-video/index.html) — Standalone HTML/CSS/JS interactive video experience (10 narrated modules, ~13.8 minutes of neural voiceover + 10 interactive labs).
+- [`ecommerce_engineering_complete_guide.md`](ecommerce_engineering_complete_guide.md) — Complete 30-chapter engineering guide featuring **8 Mermaid architecture, sequence, state & ER diagrams** and **22 structured interview model answers** (*Invariant → Failure Mode → DB Mechanism → Test & Monitor*).
+- [`interactive-video/`](interactive-video/index.html) — Standalone HTML/CSS/JS interactive video experience (10 narrated modules, ~13.8 minutes of neural voiceover, **animated SVG diagrams**, **10 hands-on simulators**, **20 quiz checkpoints**, and an interactive **22-question Interview Trainer** with saved progress).
 
 ## Quick Start
 

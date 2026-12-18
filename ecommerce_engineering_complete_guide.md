@@ -79,6 +79,29 @@ A small store may implement these as Django apps in one monolith. They
 are still separate domains even if they share one database and
 deployment.
 
+### High-level domain architecture
+
+```mermaid
+flowchart LR
+    C["Customer / Storefront"] --> CAT["Catalog & Search"]
+    C --> CART["Cart"]
+    CART --> CHK["Checkout Orchestrator"]
+    CHK --> PRC["Pricing & Promotions"]
+    CHK --> INV["Inventory & Reservations"]
+    CHK --> ORD["Orders (Agreement Record)"]
+    CHK --> PAY["Payments & Webhooks"]
+    PAY -->|"Signed Webhook"| ORD
+    ORD --> SHP["Shipping & Fulfilment"]
+    SHP --> RET["Returns & RMA"]
+    RET --> INV
+    RET --> PAY
+    ORD --> FIN["Finance & Reconciliation"]
+    PAY --> FIN
+    ADM["Admin / Support Ops"] --> ORD
+    ADM --> INV
+    ADM --> PAY
+```
+
 ------------------------------------------------------------------------
 
 ## 2. Learn the business vocabulary first
@@ -374,6 +397,34 @@ The exact point at which on-hand stock is decremented varies by
 architecture. What matters is that the state transitions are explicit,
 atomic, auditable, and consistent.
 
+### Concurrent stock reservation sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Buyer A
+    participant B as Buyer B
+    participant API as Checkout Service
+    participant DB as PostgreSQL (inventory_balance)
+    participant W as Expiry Worker (Celery)
+
+    Note over DB: SKU-1: on_hand=1, reserved=0 (available=1)
+    par Simultaneous checkouts
+        A->>API: POST /orders (qty=1)
+        B->>API: POST /orders (qty=1)
+    end
+    API->>DB: TXN A: SELECT ... FOR UPDATE (acquires row lock)
+    API->>DB: TXN B: SELECT ... FOR UPDATE (blocks waiting for lock)
+    DB-->>API: TXN A reads available=1 -> reserved=1, insert Reservation(TTL=15m)
+    API->>DB: TXN A COMMIT (releases row lock)
+    API-->>A: 201 Order Pending Payment (stock reserved)
+    DB-->>API: TXN B now reads available=0
+    API->>DB: TXN B ROLLBACK
+    API-->>B: 409 Conflict (Out of Stock)
+    Note over W,DB: If Buyer A never pays within 15m
+    W->>DB: Sweep expired reservations -> reserved=0, status=EXPIRED
+```
+
 ### Multiple warehouses
 
 Inventory may be tracked per SKU and warehouse. Then the system must
@@ -452,6 +503,32 @@ call is synchronous and on the provider's API. Do not keep a database
 transaction open while waiting on a slow external network call unless
 there is a compelling, carefully designed reason.
 
+### Checkout transaction boundary sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Customer Browser
+    participant API as Backend API
+    participant DB as PostgreSQL
+    participant PG as Payment Provider
+
+    U->>API: POST /api/orders/ (Idempotency-Key, cart, address, coupon)
+    API->>API: Authenticate & validate ownership
+    rect rgba(56, 189, 248, 0.12)
+        Note over API,DB: Short Atomic DB Transaction (No external network calls!)
+        API->>DB: Recompute prices, discounts, tax & shipping
+        API->>DB: Reserve inventory (row lock / conditional update)
+        API->>DB: Create Order + OrderLines (price & address snapshots)
+        API->>DB: Create PaymentAttempt (status=INITIATED)
+        API->>DB: COMMIT
+    end
+    API->>PG: Create payment session / intent (Idempotency-Key)
+    PG-->>API: provider_reference + redirect_url / client_secret
+    API->>DB: Save provider_reference on PaymentAttempt
+    API-->>U: 201 Created + payment next_action
+```
+
 ------------------------------------------------------------------------
 
 ## 7. Order management and state machines
@@ -483,6 +560,25 @@ SHIPPED
 This is illustrative, not a universal workflow. Some businesses allow
 cash on delivery, partial shipments, backorders, or cancellation after
 dispatch.
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING_PAYMENT
+    PENDING_PAYMENT --> CONFIRMED: payment captured (verified webhook)
+    PENDING_PAYMENT --> PAYMENT_FAILED: provider declined / expired
+    PENDING_PAYMENT --> CANCELLED: customer or system cancel
+    CONFIRMED --> PROCESSING: warehouse begins pick/pack
+    CONFIRMED --> CANCELLED: cancellation approved
+    PROCESSING --> SHIPPED: carrier handoff
+    PROCESSING --> CANCELLED: cancellation approved before dispatch
+    SHIPPED --> DELIVERED: carrier delivery confirmed
+    SHIPPED --> DELIVERY_FAILED: delivery exception / NDR
+    DELIVERY_FAILED --> SHIPPED: re-attempt delivery
+    DELIVERY_FAILED --> CANCELLED: returned to origin
+    DELIVERED --> [*]
+    CANCELLED --> [*]
+    PAYMENT_FAILED --> [*]
+```
 
 ### Separate state dimensions
 
@@ -594,6 +690,33 @@ request.
 A customer returning to `/payment/success` does not prove that the
 payment succeeded. The redirect is a user-experience signal. Confirm the
 payment using a verified webhook or provider-side status lookup.
+
+### Safe payment and idempotent webhook flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Customer Browser
+    participant PG as Payment Provider
+    participant WH as Webhook Endpoint
+    participant DB as PostgreSQL
+    participant Q as Outbox / Worker
+
+    U->>PG: Completes 3DS / Card Payment
+    PG-->>U: Redirect to /payment/success (UX hint ONLY)
+    PG->>WH: POST /webhooks/payment (evt_991, HMAC sig, amount, currency)
+    WH->>WH: Verify HMAC signature
+    WH->>DB: TXN: INSERT PaymentEvent(UNIQUE provider_event_id=evt_991)
+    WH->>DB: Verify amount, currency & order match
+    WH->>DB: Update Payment=CAPTURED, Order=CONFIRMED + Insert OutboxEvent
+    WH->>DB: COMMIT
+    WH-->>PG: 200 OK
+    Note over PG,WH: Provider retries same webhook (network hiccup / at-least-once)
+    PG->>WH: POST /webhooks/payment (evt_991 duplicate!)
+    WH->>DB: UNIQUE(provider_event_id) detects duplicate
+    WH-->>PG: 200 OK (safe idempotent no-op)
+    Q->>DB: Relay OutboxEvent -> Send confirmation & start fulfilment
+```
 
 ### Webhook requirements
 
@@ -740,6 +863,23 @@ A return process may include:
 
 Do not automatically add returned items back to available stock before
 the warehouse confirms they are sellable.
+
+### Return, inspection, and conditional restocking flow
+
+```mermaid
+flowchart TD
+    R1["Customer Requests Return (RMA)"] --> R2{"Within Return Window & Eligible?"}
+    R2 -- "No" --> R3["Reject Return Request"]
+    R2 -- "Yes" --> R4["Approve RMA & Arrange Pickup"]
+    R4 --> R5["Warehouse Receives & Inspects Item"]
+    R5 --> R6{"Inspection Outcome"}
+    R6 -- "Sellable" --> R7["Stock Movement: +qty Available"]
+    R6 -- "Damaged / Opened" --> R8["Stock Movement: Quarantine / Write-off (0 Available)"]
+    R6 -- "Missing / Fraud" --> R9["Reject / Escalate to Support"]
+    R7 --> R10["Issue Full/Partial Refund or Exchange"]
+    R8 --> R10
+    R10 --> R11["Close RMA Case & Record Audit Log"]
+```
 
 ------------------------------------------------------------------------
 
@@ -904,6 +1044,28 @@ For simpler Django/Celery applications, `transaction.on_commit()` is
 useful to avoid tasks running before a transaction commits, but it does
 not fully solve the crash window between commit and task publication.
 
+### Dual-write failure vs transactional outbox
+
+```mermaid
+sequenceDiagram
+    participant App as App Service
+    participant DB as PostgreSQL
+    participant Relay as Outbox Relay Worker
+    participant Q as Celery / Broker
+
+    Note over App,Q: ❌ Dual-Write Bug (Non-Atomic)
+    App->>DB: COMMIT Order #77
+    Note over App: 💥 Process crashes before broker call!
+    App--xQ: Publish task (LOST FOREVER)
+
+    Note over App,Q: ✅ Transactional Outbox (Atomic)
+    App->>DB: BEGIN TXN -> INSERT Order #77 + INSERT OutboxEvent(PENDING) -> COMMIT
+    Note over App: Even if App crashes here, OutboxEvent is durable in SQL
+    Relay->>DB: Poll PENDING OutboxEvents (FOR UPDATE SKIP LOCKED)
+    Relay->>Q: Publish ORDER_CONFIRMED (idempotent consumer)
+    Relay->>DB: Mark OutboxEvent DELIVERED
+```
+
 ### Cache strategy
 
 Potential cache targets:
@@ -951,6 +1113,27 @@ OrderLine 1 --- * ReturnLine
 ```
 
 This is a conceptual map, not a schema to copy blindly.
+
+```mermaid
+erDiagram
+    CUSTOMER ||--o{ ADDRESS : saves
+    CUSTOMER ||--o{ CART : owns
+    CART ||--o{ CART_ITEM : contains
+    PRODUCT ||--|{ PRODUCT_VARIANT : has
+    PRODUCT_VARIANT ||--o{ INVENTORY_BALANCE : "stocked per warehouse"
+    PRODUCT_VARIANT ||--o{ INVENTORY_RESERVATION : holds
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_LINE : snapshots
+    PRODUCT_VARIANT ||--o{ ORDER_LINE : referenced_by
+    ORDER ||--o{ PAYMENT : has
+    PAYMENT ||--o{ PAYMENT_ATTEMPT : tries
+    PAYMENT_ATTEMPT ||--o{ PAYMENT_EVENT : logs_webhooks
+    PAYMENT ||--o{ REFUND : issues
+    ORDER ||--o{ SHIPMENT : dispatches
+    SHIPMENT ||--|{ SHIPMENT_ITEM : packs
+    ORDER_LINE ||--o{ RETURN_LINE : returns
+    ORDER ||--o{ OUTBOX_EVENT : emits
+```
 
 ### Constraints are business protection
 
@@ -1547,41 +1730,233 @@ Keep modules cohesive and avoid premature abstraction.
 
 ## 26. Interview preparation: questions you should be able to answer
 
+For each question below, expand the model answer to review the **business invariant**, **failure scenario**, **database / architecture mechanism**, and **how to test and monitor it**.
+
 ### Domain questions
 
-1.  What is the difference between a product and a SKU?
-2.  Why should an order line store a price snapshot?
-3.  What is the difference between an order, payment, and shipment
-    status?
-4.  How would you support partial fulfilment?
-5.  How would you model a return and partial refund?
-6.  How do coupons enforce global and per-customer limits?
+1. **What is the difference between a product and a SKU?**
+   <details>
+   <summary>Model answer</summary>
+
+   - **Business invariant:** A `Product` is the customer-facing commercial concept (e.g., "Classic T-Shirt"), whereas a `SKU` (Stock Keeping Unit / `ProductVariant`) is the concrete sellable unit (e.g., `TSHIRT-BLK-M`) that owns inventory, barcode, weight, and often price.
+   - **Failure scenario:** Storing `stock` directly on `Product` makes it impossible to track Size M selling out while Size L still has 20 units, leading to oversold variants or broken fulfilment picks.
+   - **Database / architecture mechanism:** Model `Product 1 --- * ProductVariant` with a `UNIQUE(sku)` constraint on `ProductVariant` and foreign keys from `InventoryBalance` and `OrderLine` pointing to `ProductVariant`.
+   - **Test & monitor:** Unit/integration tests enforcing unique SKUs and variant-level stock checks; monitor stockout rates and pick-error rates per SKU.
+   </details>
+
+2. **Why should an order line store a price snapshot?**
+   <details>
+   <summary>Model answer</summary>
+
+   - **Business invariant:** Historical orders are immutable commercial contracts; they must always reflect the exact unit price, SKU name, currency, discount allocation, and tax agreed at purchase time.
+   - **Failure scenario:** A merchant raises prices next week or runs a flash sale; if old orders join live `ProductVariant.price`, customer receipts, refund calculations, and finance reports silently corrupt.
+   - **Database / architecture mechanism:** Store snapshot columns directly on `OrderLine` (`sku`, `product_name_snapshot`, `unit_price`, `discount_amount`, `tax_amount`, `currency`, `line_total`) using `DecimalField` or integer minor units. Archive/discontinue catalog items instead of hard-deleting.
+   - **Test & monitor:** Regression test that updates a catalog price after placing an order and asserts the historical order total and refund eligibility remain unchanged.
+   </details>
+
+3. **What is the difference between an order, payment, and shipment status?**
+   <details>
+   <summary>Model answer</summary>
+
+   - **Business invariant:** Commercial agreement (`Order`), money movement (`Payment`), physical dispatch (`Shipment/Fulfilment`), and post-delivery returns (`Return`) evolve along independent lifecycles.
+   - **Failure scenario:** Collapsing everything into one status enum or `is_paid` boolean breaks on real workflows—e.g., an order that is `CAPTURED` but still `UNFULFILLED`, or `DELIVERED` with a `PARTIALLY_REFUNDED` return.
+   - **Database / architecture mechanism:** Store separate status dimensions (`order_status`, `payment_status`, `fulfilment_status`, `return_status`) plus an append-only `StatusHistory` table and domain service guards that reject illegal transitions.
+   - **Test & monitor:** State-machine unit tests for every allowed and forbidden transition; alert on stuck cross-state combinations (e.g., `payment_status=CAPTURED` + `fulfilment_status=UNFULFILLED` for > 2 hours).
+   </details>
+
+4. **How would you support partial fulfilment?**
+   <details>
+   <summary>Model answer</summary>
+
+   - **Business invariant:** One order may be dispatched across multiple shipments or warehouses, and the sum of shipped quantities for any line must never exceed its eligible ordered quantity.
+   - **Failure scenario:** Assuming a 1:1 `order.tracking_number` field prevents shipping in-stock item A today while backordered item B ships next week, or causes double-shipping of the same unit.
+   - **Database / architecture mechanism:** Model `Order 1 --- * Shipment 1 --- * ShipmentItem(order_line_id, quantity)`. Track `ordered_qty`, `fulfilled_qty`, and `cancelled_qty` on `OrderLine` with transactional checks (`fulfilled_qty <= ordered_qty - cancelled_qty`) and derive `Order.fulfilment_status` (`UNFULFILLED`, `PARTIALLY_FULFILLED`, `FULFILLED`).
+   - **Test & monitor:** Integration tests dispatching 2 shipments for a 3-unit line and rejecting over-fulfilment; track split-shipment ratio and time-to-full-fulfilment metrics.
+   </details>
+
+5. **How would you model a return and partial refund?**
+   <details>
+   <summary>Model answer</summary>
+
+   - **Business invariant:** Returns are inspected before restocking, and cumulative refunds against a payment must never exceed the captured amount (minus already-refunded amounts and non-refundable fee rules).
+   - **Failure scenario:** Auto-restocking damaged returns sells broken goods to the next customer; double-clicking "Issue Refund" in admin refunds the same item twice.
+   - **Database / architecture mechanism:** Model `ReturnRequest` + `ReturnLine(order_line_id, qty, condition)` and `Payment 1 --- * Refund(amount, currency, idempotency_key, provider_ref, actor)`. Only write a `+qty` `StockMovement` to sellable inventory after inspection marks `condition=SELLABLE`; enforce cumulative refund caps inside a DB transaction locking the `Payment` row.
+   - **Test & monitor:** Tests for partial return with damaged vs sellable items and duplicate partial refund requests; monitor refund rate, restock mismatch, and audit logs for every staff refund.
+   </details>
+
+6. **How do coupons enforce global and per-customer limits?**
+   <details>
+   <summary>Model answer</summary>
+
+   - **Business invariant:** A coupon with `max_redemptions = 100` or `per_customer_limit = 1` must never be redeemed beyond its cap, even under concurrent checkouts.
+   - **Failure scenario:** Two parallel requests from the same user (or 50 bots racing for the final redemption) both read `redemptions_used = 99` and apply the discount.
+   - **Database / architecture mechanism:** Store a `CouponRedemption(coupon_id, customer_id, order_id)` table with `UNIQUE(coupon_id, customer_id)` (for 1-per-user rules) and update `Coupon.redemptions_used` inside the checkout transaction via atomic conditional update (`UPDATE coupons SET used = used + 1 WHERE id = $1 AND used < max_uses`). Release or mark void if payment fails/expires per business policy.
+   - **Test & monitor:** Concurrency test firing simultaneous redemptions for the last remaining coupon slot against PostgreSQL; alert on abnormal coupon redemption spikes or brute-force attempts.
+   </details>
 
 ### Backend and database questions
 
-7.  How do you prevent overselling the last item?
-8.  How would you make order creation idempotent?
-9.  What if the client times out after the order was committed?
-10. What if a payment webhook is delivered twice?
-11. What if the payment provider times out but actually created the
-    transaction?
-12. How would you handle a deadlock during stock reservation?
-13. How would you index a customer's order history?
-14. How do you ensure a Celery task is safe to retry?
-15. What is the transactional outbox pattern and when would you use it?
+7. **How do you prevent overselling the last item?**
+   <details>
+   <summary>Model answer</summary>
+
+   - **Business invariant:** `available = on_hand - reserved` must never drop below zero for non-backorder SKUs.
+   - **Failure scenario:** Classic TOCTOU race: two requests read `available = 1` concurrently and both commit reservations, yielding `available = -1`.
+   - **Database / architecture mechanism:** Use PostgreSQL/SQL Server transactional concurrency control—either an atomic conditional update (`UPDATE inventory_balance SET reserved = reserved + $qty WHERE sku_id = $1 AND warehouse_id = $2 AND (on_hand - reserved) >= $qty`, asserting `rowcount == 1`) or `SELECT ... FOR UPDATE` inside `transaction.atomic()`, backed by a `CHECK (on_hand >= reserved)` constraint and an `InventoryReservation(expires_at)` row.
+   - **Test & monitor:** Multi-threaded/multi-connection pytest concurrency test against real PostgreSQL (not SQLite) racing 10 buyers on stock=1 and asserting exactly 1 succeeds; alert immediately if `available < 0` or lock-wait latency spikes.
+   </details>
+
+8. **How would you make order creation idempotent?**
+   <details>
+   <summary>Model answer</summary>
+
+   - **Business invariant:** Retrying the exact same logical checkout request (double-click, flaky mobile network, client retry) must produce at most one order, one stock reservation, and one payment attempt.
+   - **Failure scenario:** A customer taps "Place Order" twice or their HTTP client retries after a proxy timeout, creating two identical orders and double-charging them.
+   - **Database / architecture mechanism:** Require an `Idempotency-Key` header scoped to `(customer_id, endpoint, idempotency_key)` with a database `UNIQUE` constraint and request-payload fingerprint. On first arrival, create the idempotency record and order inside one transaction; on retries, return the stored response (or `409` if payload differs or still in-flight).
+   - **Test & monitor:** API & concurrency tests sending the same `Idempotency-Key` sequentially and simultaneously; track idempotency replay hit rate and conflict counts.
+   </details>
+
+9. **What if the client times out after the order was committed?**
+   <details>
+   <summary>Model answer</summary>
+
+   - **Business invariant:** The server's committed order remains the single source of truth; the client must safely recover the existing order and payment action without creating a duplicate.
+   - **Failure scenario:** Backend commits Order #500, response drops due to mobile signal loss; user retries checkout and ends up with Order #501 as well.
+   - **Database / architecture mechanism:** Because order creation is protected by a persisted `Idempotency-Key`, the client's retry hits the existing idempotency record and receives the original `201` payload (Order #500 + payment `next_action`). Customers can also resume unpaid orders via `GET /api/orders/`.
+   - **Test & monitor:** Failure-injection test simulating a dropped response post-commit followed by a client retry; monitor client timeout rates and pending-payment order counts.
+   </details>
+
+10. **What if a payment webhook is delivered twice?**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** At-least-once webhook delivery must cause exactly-once state transitions, stock commitments, confirmation emails, and fulfilment jobs.
+    - **Failure scenario:** Provider sends `payment_succeeded` 5 times; naive handler queues 5 fulfilment jobs, sends 5 emails, or deducts stock 5 times.
+    - **Database / architecture mechanism:** Verify the HMAC signature, then inside `transaction.atomic()` insert a `PaymentEvent` guarded by `UNIQUE(provider_event_id)` (or `ON CONFLICT DO NOTHING`). If already present, return `200 OK` immediately. Also guard the state transition itself (`WHERE status = 'PENDING'`) and verify `amount` and `currency`.
+    - **Test & monitor:** Integration test replaying the same signed webhook payload concurrently from multiple threads; monitor duplicate webhook counts, signature failures, and webhook processing latency.
+    </details>
+
+11. **What if the payment provider times out after it has actually created the transaction?**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Ambiguous outbound payment calls must never result in blind duplicate charges or lost confirmed payments.
+    - **Failure scenario:** Backend calls provider to create/capture a payment, gets a read timeout, marks the attempt `FAILED`, and the user retries—getting charged twice when the first provider call had actually succeeded.
+    - **Database / architecture mechanism:** Persist a local `PaymentAttempt` *before* calling the provider and send a stable provider `Idempotency-Key` tied to that attempt. On timeout, mark the attempt `UNKNOWN/PENDING_VERIFICATION` (never blindly `FAILED`), then resolve truth via incoming signed webhooks, a scheduled server-to-server status lookup job, and daily settlement reconciliation.
+    - **Test & monitor:** Failure test mocking a provider timeout where the sandbox still records a charge; alert on `PaymentAttempt` rows stuck in `UNKNOWN/INITIATED` beyond a threshold.
+    </details>
+
+12. **How would you handle a deadlock during stock reservation?**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Multi-item checkouts reserving overlapping SKUs must complete atomically without permanently failing or leaving partial reservations.
+    - **Failure scenario:** Order A locks `SKU-1` then waits for `SKU-2`; concurrently Order B locks `SKU-2` then waits for `SKU-1`, causing a PostgreSQL deadlock (`40P01`).
+    - **Database / architecture mechanism:** Acquire row locks in a **strict deterministic order** (e.g., sort cart items by `(warehouse_id, sku_id)` ascending before running `SELECT ... FOR UPDATE`), keep transactions short (zero external network calls inside the lock), and wrap the reservation transaction in a bounded retry loop with jitter for serialization/deadlock errors.
+    - **Test & monitor:** Concurrency test checking out `[SKU-A, SKU-B]` and `[SKU-B, SKU-A]` simultaneously against PostgreSQL; monitor DB `deadlocks` counter and lock-wait durations.
+    </details>
+
+13. **How would you index a customer's order history?**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Customer order history must load quickly and deterministically as the `orders` table grows to millions of rows, returning only the authenticated customer's orders.
+    - **Failure scenario:** Querying `WHERE customer_id = $1 ORDER BY created_at DESC` without a composite index triggers expensive filesorts or full scans, and deep `OFFSET` pagination degrades linearly while skipping/duplicating rows during inserts.
+    - **Database / architecture mechanism:** Add a composite B-tree index on `orders(customer_id, created_at DESC, id DESC)` and use cursor/keyset pagination (`WHERE customer_id = $1 AND (created_at, id) < ($cursor_ts, $cursor_id) LIMIT 20`). Avoid N+1 queries on order lines using `prefetch_related`.
+    - **Test & monitor:** Run `EXPLAIN (ANALYZE, BUFFERS)` verifying an Index Scan with zero sort spill; track endpoint p95/p99 latency and query counts in APM.
+    </details>
+
+14. **How do you ensure a Celery task is safe to retry?**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Because Celery provides at-least-once execution (worker crash after side effect, ack timeout, broker redelivery), running the same task twice must produce the same final business state.
+    - **Failure scenario:** A retry sends duplicate SMS/emails, creates duplicate carrier shipments, or calls a refund API twice.
+    - **Database / architecture mechanism:** Pass entity IDs (not stale full objects), check current DB state inside a transaction before acting, enforce DB uniqueness constraints (e.g., `UNIQUE(order_id, notification_type)` or provider `Idempotency-Key`), configure explicit timeouts + exponential backoff with jitter, retry only transient errors (not 4xx validation bugs), and route exhausted tasks to a dead-letter/manual recovery queue.
+    - **Test & monitor:** Integration test invoking the task function twice with the same arguments and asserting zero duplicate side effects; monitor queue depth, oldest task age, retry counts, and dead-letter size.
+    </details>
+
+15. **What is the transactional outbox pattern and when would you use it?**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Whenever a critical database state change commits (e.g., order confirmed, payment captured), its downstream event/job must be guaranteed to be published eventually—and never published if the transaction rolls back.
+    - **Failure scenario:** Dual-write bug: app commits `Order` to PostgreSQL, then crashes before publishing the Celery task (event lost forever), or publishes before rollback (phantom fulfilment). Even `transaction.on_commit()` leaves a crash window between SQL commit and broker ack.
+    - **Database / architecture mechanism:** Insert an `OutboxEvent(id, event_type, payload, status='PENDING')` row inside the **same** `transaction.atomic()` block as the business write. A background relay worker polls pending rows (`SELECT ... FOR UPDATE SKIP LOCKED`), publishes them to Celery/Kafka, and marks them `DELIVERED`. Consumers remain idempotent.
+    - **Test & monitor:** Failure test crashing the app right after DB commit and verifying the relay still delivers the event; alert on undelivered outbox row age and backlog count.
+    </details>
 
 ### System design questions
 
-16. Design a checkout system for a flash sale.
-17. Design inventory across multiple warehouses.
-18. Design a payment integration that supports multiple providers.
-19. Design a reliable order event pipeline.
-20. How would you scale product search?
-21. How would you reconcile payments and settlements?
-22. How would you identify why paid orders are stuck before fulfilment?
+16. **Design a checkout system for a flash sale.**
+    <details>
+    <summary>Model answer</summary>
 
-For each answer, explain the business invariant, the failure scenario,
-the database mechanism, and how you would test and monitor it.
+    - **Business invariant:** Protect stock correctness (`available >= 0`) and checkout stability under 10–100× sudden traffic spikes without overselling or melting the primary database.
+    - **Failure scenario:** Thousands of users and bots hammer checkout simultaneously, saturating DB connections and row locks on one hot SKU; blindly adding app workers worsens DB lock contention and causes full-site outage.
+    - **Database / architecture mechanism:** Precompute and CDN/Redis-cache read-heavy catalog pages; put edge rate-limiting, bot protection, per-customer purchase limits, and a virtual waiting room / checkout admission throttle in front of writes; reserve hot-SKU stock atomically with short TTL reservations; commit DB transactions quickly without external calls inside; offload notifications/analytics to async workers via outbox; provide instant graceful out-of-stock responses once stock hits zero.
+    - **Test & monitor:** Load-test realistic browse → cart → checkout journeys with hot-SKU contention; monitor DB lock waits, connection pool saturation, queue backlog, and checkout p99 latency.
+    </details>
+
+17. **Design inventory across multiple warehouses.**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Stock accuracy is maintained per `(sku_id, warehouse_id)` location, reservations target specific allocatable pools, and fulfilment routing handles split shipments or warehouse stockouts cleanly.
+    - **Failure scenario:** A global `product.stock = 5` looks available, but 3 units are in Cairo and 2 in Alexandria—breaking single-box shipping quotes or failing at warehouse pick time.
+    - **Database / architecture mechanism:** Model `InventoryBalance(sku_id, warehouse_id, on_hand, reserved)` with `UNIQUE(sku_id, warehouse_id)`, an append-only `StockMovement(sku_id, warehouse_id, delta, reason, ref)` ledger, and an allocation/sourcing service that picks warehouses by customer zone, stock availability, and split-shipment policy. Support `Order 1 --- * Shipment` per warehouse and explicit reallocation/cancel flows if a warehouse reports a pick shortage.
+    - **Test & monitor:** Concurrency tests across multiple warehouses + split-shipment integration tests; monitor per-warehouse stockout rates, pick-shortage adjustments, and inventory ageing.
+    </details>
+
+18. **Design a payment integration that supports multiple providers.**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Core order/payment domains remain decoupled from any single gateway's quirks while preserving full provider-specific fidelity (signature verification, currencies, capture/void/refund semantics, and settlement matching).
+    - **Failure scenario:** Hardcoding Stripe/Paymob response shapes inside order services causes brittle `if provider == ...` sprawl, broken refunds, and subtle webhook bugs when adding a second gateway or local wallet.
+    - **Database / architecture mechanism:** Keep canonical internal models (`Payment`, `PaymentAttempt(provider, provider_ref, status)`, `PaymentEvent`, `Refund`) and define an internal `PaymentProviderAdapter` interface (`initiate`, `verify_webhook`, `fetch_status`, `capture`, `refund`). Each provider adapter translates external payloads/statuses into normalized domain events while preserving safe raw diagnostic metadata and per-provider webhook endpoints + secrets.
+    - **Test & monitor:** Contract tests with recorded sandbox webhook fixtures per provider; track payment success rate, timeout rate, and reconciliation drift segmented by provider and payment method.
+    </details>
+
+19. **Design a reliable order event pipeline.**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Every committed order lifecycle milestone (`OrderConfirmed`, `ShipmentDispatched`, `RefundIssued`) reliably triggers downstream consumers (fulfilment, emails, search/analytics, accounting) without losing or corrupting state.
+    - **Failure scenario:** Direct synchronous calls to 5 downstream services slow down checkout and fail partially; direct broker publishes suffer dual-write loss; out-of-order/duplicate deliveries corrupt consumer state.
+    - **Database / architecture mechanism:** Write versioned domain events (`event_id`, `event_type`, `aggregate_id`, `occurred_at`, `correlation_id`, `payload`) to a **Transactional Outbox** in the same DB transaction as the order write. Relay via poller (`SKIP LOCKED`) or CDC (Debezium) to broker/Celery topics; consumers deduplicate on `event_id`, handle out-of-order timestamps/versions, and expose a dead-letter + replay mechanism.
+    - **Test & monitor:** Failure tests for broker downtime, duplicate delivery, and out-of-order events; monitor outbox lag, consumer lag, DLQ depth, and end-to-end trace latency via `correlation_id`.
+    </details>
+
+20. **How would you scale product search?**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Customers get fast full-text search, faceted filtering, typo tolerance, and accurate sorting while the relational database remains the authoritative source of truth for prices and stock.
+    - **Failure scenario:** Running `ILIKE '%term%'` + multi-attribute joins + facet counts directly on PostgreSQL collapses under catalog/traffic growth, or a stale search index advertises deleted/out-of-stock products without recovery.
+    - **Database / architecture mechanism:** Introduce a dedicated search engine (OpenSearch/Elasticsearch) as a **derived read model**. Propagate catalog/price/availability changes asynchronously via outbox + Celery indexing workers (batched), support full zero-downtime reindexing using index aliases, use cursor/`search_after` pagination, and always revalidate final price & stock against PostgreSQL at checkout.
+    - **Test & monitor:** Integration tests verifying catalog updates propagate to the index and graceful fallback when the search engine is unavailable; monitor search p95 latency, zero-result rate, and indexing lag.
+    </details>
+
+21. **How would you reconcile payments and settlements?**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Every internal `CAPTURED` payment, `Refund`, and fee must match the payment provider's transaction log, net settlement batch, and actual bank deposit—with every discrepancy surfaced and resolved.
+    - **Failure scenario:** A missed webhook leaves an order `PENDING_PAYMENT` even though the customer was charged; or a silent chargeback/fee mismatch causes accounting books to drift from bank deposits.
+    - **Database / architecture mechanism:** Run scheduled reconciliation jobs pulling provider transaction & settlement reports into normalized `ProviderTransaction` / `SettlementBatch` tables, matching against internal `PaymentAttempt` and `Refund` records by `provider_reference`, `amount`, and `currency`. Flag exceptions (`MISSING_INTERNAL`, `MISSING_PROVIDER`, `AMOUNT_MISMATCH`, `UNRECORDED_CHARGEBACK`) into an operational review queue with automated safe repair for missed confirmations and audited manual resolution for finance mismatches.
+    - **Test & monitor:** Fixture-based tests covering missed webhooks, partial refunds, fees, and chargebacks; alert daily whenever unmatched reconciliation exceptions exceed zero.
+    </details>
+
+22. **How would you identify why paid orders are stuck before fulfilment?**
+    <details>
+    <summary>Model answer</summary>
+
+    - **Business invariant:** Every order with `payment_status = CAPTURED` must enter fulfilment within a defined SLA—and any exception must be quickly traceable and recoverable by operations.
+    - **Failure scenario:** A payment webhook succeeded, or a provider captured funds, yet the warehouse never received the fulfilment job (due to a missed webhook, outbox relay stall, Celery worker crash, inventory allocation error, or invalid shipping address).
+    - **Database / architecture mechanism:** Query the stuck-order operational view (`payment_status = 'CAPTURED' AND fulfilment_status = 'UNFULFILLED' AND updated_at < NOW() - INTERVAL '30 minutes'`), then trace one affected `order_id` across structured logs using correlation IDs (`order_id`, `payment_attempt_id`, `provider_reference`, `task_id`). Inspect `PaymentEvent` processing status, `OutboxEvent` pending/failed rows, `StatusHistory`, and Celery dead-letter queues; recover via an idempotent replay/re-enqueue admin action with full audit logging.
+    - **Test & monitor:** Alert on count and max age of paid-but-unfulfilled orders, webhook error rates, outbox backlog, and Celery queue age; maintain a documented runbook with safe idempotent recovery scripts.
+    </details>
 
 ------------------------------------------------------------------------
 
