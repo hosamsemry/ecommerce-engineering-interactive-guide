@@ -59,7 +59,8 @@ window.COURSE_MODULES = [
         tag: "Chapter 1 · Domain Map",
         headline: "13 Distinct Ecommerce Domains",
         spoken: "Even inside a single Django monolith, ecommerce spans thirteen clear domains: Catalog, Pricing, Inventory, Cart, Checkout, Orders, Payments, Promotions, Shipping, Returns, Customer, Admin Operations, and Finance. Treating them as separate domains keeps boundaries clean.",
-        visualType: "pills",
+        visualType: "diagram",
+        diagramKey: "domain-arch",
         items: [
           "Catalog", "Pricing", "Inventory", "Cart", "Checkout", "Orders",
           "Payments", "Promotions", "Shipping / Fulfilment", "Returns",
@@ -236,7 +237,8 @@ currency   = models.CharField(max_length=3)  # e.g. "USD", "EGP"
         tag: "Chapter 5 · Concurrency",
         headline: "Preventing Overselling Under Race Conditions",
         spoken: "Imagine stock is one and two customers check out simultaneously. If both read available equals one before updating, you oversell. Prevent this in the database with atomic conditional updates, row-level locking via SELECT FOR UPDATE, or transactional reservation tables. Never rely casually on a Redis lock to replace SQL correctness.",
-        visualType: "code",
+        visualType: "diagram",
+        diagramKey: "inventory-lock",
         title: "Atomic Conditional Update vs Row Lock (PostgreSQL)",
         code: `-- 1. Atomic conditional update (check affected row count == 1)
 UPDATE inventory_balance
@@ -323,7 +325,8 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
         tag: "Chapter 6 · Safe Checkout Sequence",
         headline: "Keep DB Transactions Short — Never Hold Over Network I/O",
         spoken: "A reliable checkout validates permissions, recalculates totals, reserves stock, creates the order with price snapshots, creates a local payment attempt, and commits the database transaction—before calling the external payment provider. Holding a database transaction open across a slow network call starves your database.",
-        visualType: "pipeline",
+        visualType: "diagram",
+        diagramKey: "checkout-txn",
         items: [
           { step: "01", label: "Validate", sub: "Cart, Auth, Coupon" },
           { step: "02", label: "Recalculate", sub: "Price, Ship, Tax" },
@@ -434,7 +437,8 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
         tag: "Chapter 8 · Webhook Reality & Idempotency",
         headline: "Duplicates, Delays & Out-of-Order Delivery",
         spoken: "Assume every webhook can arrive five times, late, or out of order. Verify signatures, validate amount and currency—not just status—and enforce a database uniqueness constraint on the provider event ID. If payment succeeded arrives five times, your system must transition the order and trigger fulfilment exactly once.",
-        visualType: "code",
+        visualType: "diagram",
+        diagramKey: "payment-webhook",
         title: "Idempotent Webhook Processing",
         code: `with transaction.atomic():
     # DB UNIQUE constraint on provider_event_id guards against races
@@ -521,7 +525,8 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
         tag: "Chapter 10 · Returns & Refunds",
         headline: "Inspect Before Restocking — Never Auto-Restock",
         spoken: "Returns are a controlled workflow, not a single status flip: request, eligibility check, approval, pickup, warehouse receipt, and inspection. Classify returned items as sellable, damaged, or missing before issuing refunds or adjusting stock. Never automatically add returned items back to available stock before warehouse inspection confirms they are sellable.",
-        visualType: "pipeline",
+        visualType: "diagram",
+        diagramKey: "rma-flow",
         items: [
           { step: "01", label: "RMA Request", sub: "Check Window" },
           { step: "02", label: "Approve", sub: "Arrange Pickup" },
@@ -614,7 +619,8 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
         tag: "Chapter 13 · Async & Dual-Write",
         headline: "Solve the Dual-Write Bug With Transactional Outbox",
         spoken: "Offload emails, invoices, search indexing, expiry sweeps, and reconciliation to background workers like Celery—and make every task idempotent because delivery is at-least-once. Watch out for the dual-write bug: if your process crashes between committing an order and publishing a task, the event vanishes. Fix it with a Transactional Outbox written in the same database transaction.",
-        visualType: "code",
+        visualType: "diagram",
+        diagramKey: "outbox-seq",
         title: "Transactional Outbox Pattern",
         code: `with transaction.atomic():
     order = Order.objects.create(...)

@@ -5,18 +5,34 @@
 (function () {
   const modules = window.COURSE_MODULES || [];
   const timings = window.COURSE_TIMINGS || {};
+  const interviewBank = window.INTERVIEW_BANK || [];
+  const diagrams = window.DIAGRAMS || {};
   const sound = new window.SoundEngine();
+  const STORAGE_KEY = "ecom_guide_progress_v1";
+
+  function loadProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  }
+  const saved = loadProgress();
 
   // Player state
   const state = {
     modIdx: 0,
     cueIdx: 0,
     playing: false,
-    mode: "video", // "video" | "lab" | "quiz" | "notes"
+    mode: "video", // "video" | "lab" | "quiz" | "interview" | "notes"
     captionsOn: true,
     autoAdvance: true,
-    completedModules: new Set(),
-    quizAnswers: {}, // { `${modId}-${qIdx}`: chosenIdx }
+    completedModules: new Set(saved.completedModules || []),
+    quizAnswers: saved.quizAnswers || {}, // { `${modId}-${qIdx}`: chosenIdx }
+    masteredInterview: new Set(saved.masteredInterview || []),
+    interviewFilter: "all",
+    interviewSearch: "",
+    openInterviewIds: new Set([1]),
     duration: 35,
     currentTime: 0,
     usingVirtualClock: false,
@@ -26,12 +42,26 @@
     waveformPhase: 0
   };
 
+  function saveProgress() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          completedModules: [...state.completedModules],
+          quizAnswers: state.quizAnswers,
+          masteredInterview: [...state.masteredInterview]
+        })
+      );
+    } catch {}
+  }
+
   // DOM references
   const $ = (id) => document.getElementById(id);
   const elStage = $("video-stage");
   const elSceneContent = $("scene-content");
   const elLabOverlay = $("lab-overlay");
   const elQuizOverlay = $("quiz-overlay");
+  const elInterviewOverlay = $("interview-overlay");
   const elNotesOverlay = $("notes-overlay");
   const elSubtitleBar = $("subtitle-bar");
   const elSubtitleText = $("subtitle-text");
@@ -236,6 +266,21 @@
               .join("")}
           </div>`;
         break;
+
+      case "diagram": {
+        const dg = diagrams[cue.diagramKey];
+        bodyHtml = dg
+          ? `
+          <div class="vis-diagram-card anim-pop">
+            <div class="vis-diagram-header">
+              <span class="mono accent-text">${dg.title}</span>
+              <span class="vis-diagram-cap">${dg.caption}</span>
+            </div>
+            <div class="vis-diagram-svg-wrap">${dg.svg}</div>
+          </div>`
+          : "";
+        break;
+      }
     }
 
     elSceneContent.innerHTML = `
@@ -352,6 +397,7 @@
         const oi = Number(btn.dataset.o);
         const key = `${mod.id}-${qi}`;
         state.quizAnswers[key] = oi;
+        saveProgress();
         sound.playSfx(oi === mod.quiz[qi].correct ? "success" : "error");
         renderQuizPanel(mod);
         updateQuizScore();
@@ -363,6 +409,114 @@
     if (nextBtn) {
       nextBtn.onclick = () => loadModule(state.modIdx + 1, true);
     }
+  }
+
+  function renderInterviewPanel() {
+    const qLower = state.interviewSearch.trim().toLowerCase();
+    const filtered = interviewBank.filter((item) => {
+      const catOk = state.interviewFilter === "all" || item.category === state.interviewFilter;
+      const txtOk =
+        !qLower ||
+        item.question.toLowerCase().includes(qLower) ||
+        item.invariant.toLowerCase().includes(qLower) ||
+        item.mechanism.toLowerCase().includes(qLower);
+      return catOk && txtOk;
+    });
+
+    elInterviewOverlay.innerHTML = `
+      <div class="overlay-header">
+        <div>
+          <div class="cue-tag">Chapter 26 · Senior Backend Interview Trainer</div>
+          <h3>22 Ecommerce Interview Questions &amp; Structured Model Answers</h3>
+          <p class="overlay-hint">Mastered: <strong>${state.masteredInterview.size} / ${interviewBank.length}</strong> · Structured as Invariant → Failure Mode → DB Mechanism → Test &amp; Monitor</p>
+        </div>
+        <div class="overlay-actions">
+          <button class="pill-btn" id="int-back-video">← Back to Video</button>
+        </div>
+      </div>
+      <div class="int-toolbar">
+        <div class="lab-btn-row wrap">
+          <button class="lab-btn ${state.interviewFilter === "all" ? "active-good" : ""}" data-ifilt="all">All (22)</button>
+          <button class="lab-btn ${state.interviewFilter === "domain" ? "active-good" : ""}" data-ifilt="domain">Domain (1–6)</button>
+          <button class="lab-btn ${state.interviewFilter === "backend" ? "active-good" : ""}" data-ifilt="backend">Backend &amp; DB (7–15)</button>
+          <button class="lab-btn ${state.interviewFilter === "system" ? "active-good" : ""}" data-ifilt="system">System Design (16–22)</button>
+        </div>
+        <input type="text" id="int-search" class="lab-input int-search" placeholder="Search webhook, lock, outbox, flash sale..." value="${escapeHtml(state.interviewSearch)}" />
+      </div>
+      <div class="overlay-body int-list" id="int-list">
+        ${filtered
+          .map((q) => {
+            const isOpen = state.openInterviewIds.has(q.id);
+            const isMastered = state.masteredInterview.has(q.id);
+            const mod = modules[q.moduleIdx];
+            return `
+              <div class="int-card ${isMastered ? "mastered" : ""}">
+                <div class="int-card-head" data-toggle="${q.id}">
+                  <div class="int-q-left">
+                    <span class="int-num mono">Q${q.id}</span>
+                    <span class="int-cat ${q.category}">${q.category}</span>
+                    <strong class="int-q-text">${q.question}</strong>
+                  </div>
+                  <div class="int-head-right">
+                    <label class="int-master-lbl" onclick="event.stopPropagation()">
+                      <input type="checkbox" data-master="${q.id}" ${isMastered ? "checked" : ""} /> Mastered
+                    </label>
+                    <span class="int-chev">${isOpen ? "▲" : "▼"}</span>
+                  </div>
+                </div>
+                ${
+                  isOpen
+                    ? `
+                  <div class="int-answer-grid">
+                    <div class="int-box"><span>Business Invariant</span><p>${q.invariant}</p></div>
+                    <div class="int-box warn"><span>Failure Scenario</span><p>${q.failure}</p></div>
+                    <div class="int-box accent"><span>DB / Architecture Mechanism</span><p>${q.mechanism}</p></div>
+                    <div class="int-box good"><span>How to Test &amp; Monitor</span><p>${q.testMonitor}</p></div>
+                  </div>
+                  <div class="int-card-foot">
+                    ${mod ? `<button class="lab-btn" data-jump-mod="${q.moduleIdx}">▶ Watch Module ${mod.index}: ${mod.shortTitle}</button>` : ""}
+                  </div>`
+                    : ""
+                }
+              </div>`;
+          })
+          .join("")}
+      </div>
+    `;
+
+    elInterviewOverlay.querySelector("#int-back-video").onclick = () => switchMode("video");
+    elInterviewOverlay.querySelectorAll("[data-ifilt]").forEach((b) => {
+      b.onclick = () => { state.interviewFilter = b.dataset.ifilt; sound.playSfx("click"); renderInterviewPanel(); };
+    });
+    const searchInp = elInterviewOverlay.querySelector("#int-search");
+    searchInp.oninput = (e) => {
+      state.interviewSearch = e.target.value;
+      const pos = e.target.selectionStart;
+      renderInterviewPanel();
+      const refreshed = elInterviewOverlay.querySelector("#int-search");
+      if (refreshed) { refreshed.focus(); refreshed.setSelectionRange(pos, pos); }
+    };
+    elInterviewOverlay.querySelectorAll("[data-toggle]").forEach((hdr) => {
+      hdr.onclick = () => {
+        const id = Number(hdr.dataset.toggle);
+        if (state.openInterviewIds.has(id)) state.openInterviewIds.delete(id);
+        else state.openInterviewIds.add(id);
+        sound.playSfx("click");
+        renderInterviewPanel();
+      };
+    });
+    elInterviewOverlay.querySelectorAll("[data-master]").forEach((chk) => {
+      chk.onchange = () => {
+        const id = Number(chk.dataset.master);
+        if (chk.checked) { state.masteredInterview.add(id); sound.playSfx("success"); }
+        else { state.masteredInterview.delete(id); sound.playSfx("click"); }
+        saveProgress();
+        renderInterviewPanel();
+      };
+    });
+    elInterviewOverlay.querySelectorAll("[data-jump-mod]").forEach((btn) => {
+      btn.onclick = () => loadModule(Number(btn.dataset.jumpMod), true);
+    });
   }
 
   function renderNotesPanel(mod) {
@@ -412,8 +566,12 @@
     if (mode !== "video" && state.playing) {
       pause(true);
     }
+    if (mode === "interview") {
+      renderInterviewPanel();
+    }
     elLabOverlay.classList.toggle("hidden", mode !== "lab");
     elQuizOverlay.classList.toggle("hidden", mode !== "quiz");
+    elInterviewOverlay.classList.toggle("hidden", mode !== "interview");
     elNotesOverlay.classList.toggle("hidden", mode !== "notes");
     elEndBanner.classList.add("hidden");
 
@@ -631,6 +789,7 @@
     updatePlayButton();
     const mod = currentMod();
     state.completedModules.add(mod.id);
+    saveProgress();
     renderSidebar();
     sound.playSfx("complete");
 
@@ -786,6 +945,7 @@
       else if (e.key.toLowerCase() === "c") { $("btn-captions").click(); }
       else if (e.key.toLowerCase() === "l") { switchMode(state.mode === "lab" ? "video" : "lab"); }
       else if (e.key.toLowerCase() === "q") { switchMode(state.mode === "quiz" ? "video" : "quiz"); }
+      else if (e.key.toLowerCase() === "i") { switchMode(state.mode === "interview" ? "video" : "interview"); }
       else if (e.key.toLowerCase() === "n") { switchMode(state.mode === "notes" ? "video" : "notes"); }
       else if (e.key.toLowerCase() === "m") { $("btn-mute").click(); }
       else if (e.key.toLowerCase() === "f") { $("btn-fullscreen").click(); }
