@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecommerce Engineering — Interactive Video Guide</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">EE</div>
+        <div>
+          <h1>Ecommerce Engineering: Interactive Video Guide</h1>
+          <p>All 30 Chapters · 10 Narrated Modules · Live Simulators · Quizzes · Neural Voiceover + SFX</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <canvas id="waveform-canvas" width="120" height="28" title="Voiceover Audio Level"></canvas>
+        <div class="stat-pill" id="course-progress">0 / 10 Modules Watched</div>
+        <div class="stat-pill accent" id="quiz-score-badge">Quiz: 0/20</div>
+      </div>
+    </header>
+
+    <!-- Main Player + Chapters Workspace -->
+    <main class="workspace">
+      <section class="player-col">
+        <!-- View Mode Tabs -->
+        <div class="mode-bar">
+          <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="video">🎬 Video Stage</button>
+            <button class="mode-tab" data-mode="lab">⚡ Interactive Lab</button>
+            <button class="mode-tab" data-mode="quiz">📝 Quiz</button>
+            <button class="mode-tab" data-mode="notes">📖 Transcript & Notes</button>
+          </div>
+          <div class="stage-meta">
+            <span class="stage-module-tag" id="stage-module-tag">Module 1 of 10</span>
+            <span class="stage-module-title" id="stage-module-title">Domains & Business Vocabulary</span>
+          </div>
+        </div>
+
+        <!-- 16:9 Cinema Stage -->
+        <div class="video-stage" id="video-stage">
+          <div class="scene-content" id="scene-content"></div>
+
+          <!-- Synchronized Captions -->
+          <div class="subtitle-bar" id="subtitle-bar">
+            <span class="subtitle-text" id="subtitle-text">Press Play to start the narrated interactive video.</span>
+          </div>
+
+          <!-- Initial Play Overlay -->
+          <div class="big-play-overlay" id="big-play-overlay">
+            <div>
+              <div class="big-play-circle">▶</div>
+              <div class="big-play-caption">Start Interactive Video with Sound</div>
+            </div>
+          </div>
+
+          <!-- Interactive Overlays -->
+          <div class="stage-overlay hidden" id="lab-overlay"></div>
+          <div class="stage-overlay hidden" id="quiz-overlay"></div>
+          <div class="stage-overlay hidden" id="notes-overlay"></div>
+          <div class="end-banner hidden" id="end-banner"></div>
+        </div>
+
+        <!-- Video Player Timeline & Audio Mixer Controls -->
+        <div class="controls-panel">
+          <div class="progress-bar" id="progress-bar" title="Click to seek">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="cue-markers" id="cue-markers"></div>
+          </div>
+
+          <div class="controls-row">
+            <div class="ctrl-group">
+              <button class="ctrl-btn" id="btn-prev" title="Previous Module">⏮</button>
+              <button class="ctrl-btn" id="btn-back10" title="Back 10s">-10s</button>
+              <button class="ctrl-btn primary" id="btn-play" title="Play / Pause (Space)">▶</button>
+              <button class="ctrl-btn" id="btn-fwd10" title="Forward 10s">+10s</button>
+              <button class="ctrl-btn" id="btn-next" title="Next Module">⏭</button>
+              <span class="time-label" id="time-label">0:00 / 0:00</span>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="mixer-group">
+                <label title="Voiceover Volume">🎙 <input type="range" id="voice-vol" min="0" max="1" step="0.05" value="1" /></label>
+                <label title="Sound Effects Volume">🔔 <input type="range" id="sfx-vol" min="0" max="1" step="0.05" value="0.55" /></label>
+              </div>
+              <button class="ctrl-btn" id="btn-ambient" title="Toggle Ambient Studio Pad">🎵 Pad</button>
+              <button class="ctrl-btn" id="btn-mute" title="Mute All (M)">🔊</button>
+              <select class="ctrl-select" id="speed-select" title="Playback Speed">
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1.0×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2.0×</option>
+              </select>
+              <button class="ctrl-btn active" id="btn-captions" title="Toggle Subtitles (C)">CC</button>
+              <button class="ctrl-btn" id="btn-fullscreen" title="Fullscreen (F)">⛶</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Module Playlist Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Course Modules</h2>
+          <span class="mono small accent-text">30 Chapters</span>
+        </div>
+        <div class="chapter-list" id="chapter-list"></div>
+        <div class="shortcuts-hint">
+          <kbd>Space</kbd> Play/Pause · <kbd>←</kbd><kbd>→</kbd> ±5s · <kbd>L</kbd> Lab · <kbd>Q</kbd> Quiz · <kbd>C</kbd> Captions · <kbd>M</kbd> Mute
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Scripts (works cleanly via file:// or http://) -->
+  <script src="data/modules.js"></script>
+  <script src="data/timings.js"></script>
+  <script src="js/sound-engine.js"></script>
+  <script src="js/interactives.js"></script>
+  <script src="js/player.js"></script>
+</body>
+</html>
