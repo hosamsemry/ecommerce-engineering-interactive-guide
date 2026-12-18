@@ -20,8 +20,8 @@ import edge_tts
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO_DIR = ROOT / "audio"
 TIMINGS_FILE = ROOT / "data" / "timings.js"
-VOICE = "en-US-ChristopherNeural"
-RATE = "+2%"
+VOICE = "en-US-BrianMultilingualNeural"
+RATE = "+0%"
 
 
 def load_modules_from_js():
@@ -44,7 +44,7 @@ def norm(s: str) -> str:
 async def synthesize_module(mod: dict, retries: int = 3) -> dict:
     mod_id = mod["id"]
     cues = mod["cues"]
-    full_text = " ".join(c["spoken"].strip() for c in cues)
+    full_text = "\n\n".join(c["spoken"].strip() for c in cues)
     out_mp3 = AUDIO_DIR / f"{mod_id}.mp3"
 
     last_err = None

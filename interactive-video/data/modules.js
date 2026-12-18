@@ -7,7 +7,7 @@ window.COURSE_META = {
   subtitle: "A Complete Interactive Video Guide for Backend & Software Engineers",
   sourceFile: "ecommerce_engineering_complete_guide.md",
   totalChapters: 30,
-  voice: "en-US-ChristopherNeural"
+  voice: "en-US-BrianMultilingualNeural"
 };
 
 window.COURSE_MODULES = [
