@@ -290,7 +290,7 @@
           ${mod.cues
             .map(
               (_, i) =>
-                `<button class="cue-dot ${i === cueIdx ? "active" : i < cueIdx ? "done" : ""}" data-cue="${i}" title="Jump to beat ${i + 1}"></button>`
+                `<button class="cue-dot ${i === cueIdx ? "active" : i < cueIdx ? "done" : ""}" data-cue="${i}" title="Beat ${i + 1} of ${totalCues}">${i === cueIdx ? '<span class="cue-dot-fill" id="active-cue-fill"></span>' : ""}</button>`
             )
             .join("")}
         </div>
@@ -764,6 +764,14 @@
       state.cueIdx = foundCue;
       renderVisualCue(mod, mod.cues[foundCue], foundCue);
       sound.playSfx("cue");
+    }
+
+    // Smoothly fill active beat progress indicator
+    const beatRange = t.cues[state.cueIdx];
+    const activeFill = document.getElementById("active-cue-fill");
+    if (beatRange && activeFill && beatRange.end > beatRange.start) {
+      const beatPct = Math.max(0, Math.min(100, ((nowSec - beatRange.start) / (beatRange.end - beatRange.start)) * 100));
+      activeFill.style.width = `${beatPct}%`;
     }
 
     // Update exact synchronized subtitle

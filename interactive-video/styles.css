@@ -219,6 +219,8 @@ html, body {
 }
 .cue-dots { display: flex; gap: 6px; }
 .cue-dot {
+  position: relative;
+  overflow: hidden;
   width: 24px;
   height: 5px;
   border-radius: 99px;
@@ -227,8 +229,19 @@ html, body {
   cursor: pointer;
   transition: all 0.2s;
 }
-.cue-dot.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
-.cue-dot.active { background: var(--accent); width: 38px; box-shadow: 0 0 12px var(--accent); }
+.cue-dot.done { background: color-mix(in srgb, var(--accent) 60%, transparent); }
+.cue-dot.active { background: rgba(148, 163, 184, 0.28); width: 46px; }
+.cue-dot-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  border-radius: 99px;
+  transition: width 0.1s linear;
+}
 
 .scene-headline {
   font-size: clamp(21px, 2.5vw, 31px);

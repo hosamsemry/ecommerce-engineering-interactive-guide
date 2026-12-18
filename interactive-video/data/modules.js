@@ -1,5 +1,6 @@
-// Ecommerce Engineering Interactive Video — Course Modules Data
-// Covers all 30 chapters of ecommerce_engineering_complete_guide.md across 10 narrated modules.
+// Ecommerce Engineering Interactive Video — Fast-Paced Complete Course Data
+// Covers ALL 30 chapters of ecommerce_engineering_complete_guide.md across
+// 10 modules and 74 rapid kinetic visual beats (~10-15s per beat, ~1.5-2 min/module).
 
 window.COURSE_META = {
   title: "Ecommerce Engineering",
@@ -11,7 +12,7 @@ window.COURSE_META = {
 
 window.COURSE_MODULES = [
   // =========================================================================
-  // MODULE 1 — CHAPTERS 1–2
+  // MODULE 1 — CHAPTERS 1–2 (7 beats)
   // =========================================================================
   {
     id: "module-01",
@@ -26,9 +27,9 @@ window.COURSE_MODULES = [
     cues: [
       {
         id: "m1-c1",
-        tag: "Chapter 1 · System Reality",
+        tag: "Ch 1 · The 8-Step Purchase Flow",
         headline: "More Than a Catalog + Checkout Page",
-        spoken: "Welcome to Ecommerce Engineering. An ecommerce platform is not just a product catalog with a checkout page. It coordinates eight business processes that must always agree, from product discovery and accurate pricing, to inventory reservation, payment confirmation, fulfilment, returns, and financial recording.",
+        spoken: "Welcome to Ecommerce Engineering. An ecommerce backend coordinates eight processes that must always agree: discovery, selection, pricing, stock reservation, payment, order confirmation, fulfilment, and financial recording.",
         visualType: "pipeline",
         items: [
           { step: "01", label: "Discover", sub: "Price & Stock" },
@@ -43,41 +44,71 @@ window.COURSE_MODULES = [
       },
       {
         id: "m1-c2",
-        tag: "Chapter 1 · Where Bugs Live",
-        headline: "Hard Problems Happen at Boundaries",
-        spoken: "The hardest engineering problems live at the boundaries between these steps: concurrent buyers racing for the last item, duplicate requests, late payment callbacks, external timeouts, partial failures, and changes to an order after placement.",
+        tag: "Ch 1 · Where Bugs Live",
+        headline: "Hard Engineering Problems Happen at Boundaries",
+        spoken: "The real bugs live at the boundaries between steps: concurrent buyers racing for the final unit, duplicate requests, late payment callbacks, external timeouts, partial failures, and post-order changes.",
         visualType: "hazards",
         items: [
-          { icon: "⚡", title: "Concurrent Purchases", desc: "Two buyers checking out the final unit at the same millisecond." },
-          { icon: "🔁", title: "Duplicate Requests", desc: "Double-clicks, client retries, and repeated provider webhooks." },
-          { icon: "⏱️", title: "Late Callbacks & Timeouts", desc: "Payment succeeds externally after your HTTP request timed out." },
-          { icon: "🧩", title: "Partial Failures", desc: "DB committed, worker crashed, or split shipment partially returned." }
+          { icon: "⚡", title: "Concurrent Purchases", desc: "Two buyers racing for the final unit simultaneously." },
+          { icon: "🔁", title: "Duplicate Requests", desc: "Double-clicks, retries, and repeated webhooks." },
+          { icon: "⏱️", title: "Late Callbacks & Timeouts", desc: "External gateway succeeds after HTTP timeout." },
+          { icon: "🧩", title: "Partial Failures", desc: "Split shipments, partial returns, and crashed workers." }
         ]
       },
       {
         id: "m1-c3",
-        tag: "Chapter 1 · Domain Map",
-        headline: "13 Distinct Ecommerce Domains",
-        spoken: "Even inside a single Django monolith, ecommerce spans thirteen clear domains: Catalog, Pricing, Inventory, Cart, Checkout, Orders, Payments, Promotions, Shipping, Returns, Customer, Admin Operations, and Finance. Treating them as separate domains keeps boundaries clean.",
+        tag: "Ch 1 · System Architecture",
+        headline: "13 Distinct Domains — Even in One Monolith",
+        spoken: "Even inside a single Django monolith, keep thirteen domains distinct: Catalog, Pricing, Inventory, Cart, Checkout, Orders, Payments, Promotions, Shipping, Returns, Customer, Admin Operations, and Finance.",
         visualType: "diagram",
-        diagramKey: "domain-arch",
-        items: [
-          "Catalog", "Pricing", "Inventory", "Cart", "Checkout", "Orders",
-          "Payments", "Promotions", "Shipping / Fulfilment", "Returns",
-          "Customer", "Admin / Ops", "Finance"
-        ]
+        diagramKey: "domain-arch"
       },
       {
         id: "m1-c4",
-        tag: "Chapter 2 · Core Vocabulary",
-        headline: "Speak the Business Language Precisely",
-        spoken: "Learn the business vocabulary first so schemas match reality. Never confuse a Product with a SKU: a product can have many variants, while inventory belongs to the specific sellable SKU. Likewise, a refund returns money, which is different from cancelling an order, and Gross Merchandise Value is not the same as settled cash.",
+        tag: "Ch 2 · Catalog Vocabulary",
+        headline: "Products, Variants, SKUs, Bundles & Preorders",
+        spoken: "Speak the business language first. A Product is what customers browse, while a Variant has a unique SKU that owns physical stock. Also distinguish Bundles deducting component SKUs, Digital goods, Backorders, and Preorders.",
+        visualType: "table",
+        headers: ["Term", "Meaning", "Engineering Impact"],
+        rows: [
+          ["Product vs SKU", "Commercial item vs concrete sellable variant", "Inventory belongs to SKU, not Product"],
+          ["Bundle / Kit", "Multiple items sold as one commercial offer", "Deducts stock from component SKUs"],
+          ["Backorder / Preorder", "Accepted when out of stock / before launch", "Requires explicit fulfilment eligibility rules"]
+        ]
+      },
+      {
+        id: "m1-c5",
+        tag: "Ch 2 · Order & Fulfilment Vocabulary",
+        headline: "Cart, Order, Split Shipments, RMA & Refunds",
+        spoken: "A Cart is mutable intention; an Order is a durable agreement with snapshotted Order Lines. Fulfilment can split into multiple Shipments, returns follow a controlled RMA workflow, and a Refund returns money—which is different from cancelling.",
+        visualType: "pills",
+        items: [
+          "Cart (Mutable)", "Order (Durable Agreement)", "Order Line (Snapshot)",
+          "Split Shipment", "Partial Fulfilment", "RMA (Return Auth)",
+          "Refund ≠ Cancel", "Exchange"
+        ]
+      },
+      {
+        id: "m1-c6",
+        tag: "Ch 2 · Commercial & Finance Vocabulary",
+        headline: "GMV, Settlement, Reconciliation & Chargebacks",
+        spoken: "In finance, Gross Merchandise Value is not the same as revenue or cash collected. Payment providers take fees and transfer net funds later during Settlement. Reconciliation matches your ledger against bank deposits and tracks disputed Chargebacks.",
         visualType: "compare",
         pairs: [
-          { left: "Product", right: "SKU / Variant", note: "Commercial listing vs specific sellable stock unit" },
-          { left: "Cart", right: "Order", note: "Mutable intention vs durable purchase agreement" },
-          { left: "Cancel", right: "Refund", note: "Stopping fulfilment vs returning collected funds" },
-          { left: "GMV", right: "Settlement", note: "Merchandise value sold vs net cash deposited by provider" }
+          { left: "GMV", right: "Settled Cash", note: "Total value sold vs net funds deposited after fees & refunds" },
+          { left: "Payment Fee", right: "Reconciliation", note: "Provider cut vs verifying internal records match bank deposits" },
+          { left: "Refund", right: "Chargeback", note: "Merchant-initiated return vs bank-forced cardholder dispute" }
+        ]
+      },
+      {
+        id: "m1-c7",
+        tag: "Ch 1–2 · Core Mental Rule",
+        headline: "Model Business Reality, Not Shortcuts",
+        spoken: "Get these boundaries and terms right on day one—every clean schema, API, and state machine starts with accurate business vocabulary.",
+        visualType: "compare",
+        pairs: [
+          { left: "Product", right: "Sellable SKU", note: "Never attach stock directly to a multi-variant Product" },
+          { left: "Cancel", right: "Refund", note: "Stopping fulfilment and returning money are separate actions" }
         ]
       }
     ],
@@ -110,7 +141,7 @@ window.COURSE_MODULES = [
   },
 
   // =========================================================================
-  // MODULE 2 — CHAPTERS 3–4
+  // MODULE 2 — CHAPTERS 3–4 (7 beats)
   // =========================================================================
   {
     id: "module-02",
@@ -125,36 +156,59 @@ window.COURSE_MODULES = [
     cues: [
       {
         id: "m2-c1",
-        tag: "Chapter 3 · Catalogue Design",
-        headline: "Product, Variant, Attributes & Lifecycle",
-        spoken: "A solid product catalog separates the Product from its Product Variants and SKUs. Use ordinary typed columns for frequent filters instead of over-generalizing into an Entity-Attribute-Value schema. And never hard-delete products: move them to archived or discontinued so historical orders still display what customers bought.",
+        tag: "Ch 3 · Catalogue Schema",
+        headline: "Product, Variant, Options & Images",
+        spoken: "A clean catalog separates Product—title, brand, categories, SEO—from ProductVariant, which holds the unique SKU, option values like size and color, barcode, weight, and dimensions. One product page can drive dozens of SKUs.",
         visualType: "table",
-        headers: ["Entity", "Key Fields", "Rule"],
+        headers: ["SKU", "Size", "Colour", "Owns"],
         rows: [
-          ["Product", "title, brand, categories, status", "Lifecycle: draft → active → archived / discontinued"],
-          ["ProductVariant", "sku, options, barcode, weight", "Determines SKU, price, and inventory check"],
-          ["Attributes", "Typed columns + selective JSON/flex", "Avoid over-generalized EAV for core filters"]
+          ["TSHIRT-BLK-S", "S", "Black", "Price · Barcode · Stock · Weight"],
+          ["TSHIRT-BLK-M", "M", "Black", "Price · Barcode · Stock · Weight"],
+          ["TSHIRT-WHT-M", "M", "White", "Price · Barcode · Stock · Weight"]
         ]
       },
       {
         id: "m2-c2",
-        tag: "Chapter 4 · Pricing Engine",
-        headline: "Pricing Is a Rule Engine, Not qty * price",
-        spoken: "Pricing is a business rule engine, not simple multiplication. Starting from a subtotal, you apply item discounts, order discounts, shipping, taxes, and fees—and the exact order of operations depends on local tax law and whether displayed prices are tax-inclusive or tax-exclusive.",
-        visualType: "formula",
-        lines: [
-          { op: " ", label: "Subtotal", detail: "List / Sale / Price-List / Tiered unit price × qty" },
-          { op: "−", label: "Item Discounts", detail: "SKU or category promotions" },
-          { op: "−", label: "Order Discounts", detail: "Coupons, stacking priority & limits" },
-          { op: "+", label: "Shipping & Taxes", detail: "Order of ops depends on local rules" },
-          { op: "=", label: "Amount Due", detail: "Always calculated on the server", highlight: true }
+        tag: "Ch 3 · Flexible Attributes",
+        headline: "Don't Over-Generalize Into Pure EAV",
+        spoken: "Avoid blindly building an Entity-Attribute-Value schema for every field—it hurts filtering, indexing, and validation. Use ordinary typed SQL columns for frequent query fields, and flexible attributes only for genuine category-specific specs.",
+        visualType: "compare",
+        pairs: [
+          { left: "Pure EAV Everywhere", right: "Typed Columns + Selective Flex", note: "Typed columns give fast indexes, constraints & clean reports" },
+          { left: "Guessing Rules", right: "Clarifying Early", note: "Confirm multi-category, scheduled launches, digital goods & bundles" }
         ]
       },
       {
         id: "m2-c3",
-        tag: "Chapter 4 · Money Representation",
+        tag: "Ch 3 · Product Lifecycle",
+        headline: "Archive or Discontinue — Never Hard-Delete",
+        spoken: "Model explicit catalog lifecycles: draft, active, archived, and discontinued. Never treat SQL delete as the normal way to remove products, because historical orders still need to reference what was purchased.",
+        visualType: "pipeline",
+        items: [
+          { step: "1", label: "Draft", sub: "Hidden / Editing" },
+          { step: "2", label: "Active", sub: "Browsable & Sellable" },
+          { step: "3", label: "Archived", sub: "Hidden, History Safe" },
+          { step: "4", label: "Discontinued", sub: "Never Hard-Deleted!" }
+        ]
+      },
+      {
+        id: "m2-c4",
+        tag: "Ch 4 · Pricing Rule Engine",
+        headline: "Pricing Is Rules, Not Just qty * price",
+        spoken: "Pricing is a rule engine covering list prices, sale prices, price lists, tiered quantities, and customer-specific rates. Confirm local order of operations and whether displayed prices are tax-inclusive or tax-exclusive.",
+        visualType: "formula",
+        lines: [
+          { op: " ", label: "Subtotal", detail: "List / Sale / Price-List / Tiered unit price × qty" },
+          { op: "−", label: "Item & Order Discounts", detail: "Priority & stacking rules" },
+          { op: "+", label: "Shipping, Tax & Fees", detail: "Tax-inclusive vs tax-exclusive per local law" },
+          { op: "=", label: "Amount Due", detail: "Defined rounding & precision — server owned", highlight: true }
+        ]
+      },
+      {
+        id: "m2-c5",
+        tag: "Ch 4 · Money Representation",
         headline: "Never Use Binary Floats for Money",
-        spoken: "Never represent money with binary floating-point numbers. Always use fixed-precision Decimals or integer minor units like cents or piasters, paired with an explicit currency code. One hundred without a currency is meaningless.",
+        spoken: "Never use binary floating-point types for money. Always store fixed-precision Decimals—like Django DecimalField—or integer minor units like cents or piasters, always paired with an explicit currency code.",
         visualType: "code",
         title: "Safe Money Representation",
         code: `# BAD: binary float drift
@@ -167,10 +221,22 @@ currency   = models.CharField(max_length=3)  # e.g. "USD", "EGP"
 # Or: amount_minor = 1999  # cents / piasters`
       },
       {
-        id: "m2-c4",
-        tag: "Chapter 4 · Commercial Integrity",
-        headline: "Validate Coupons Server-Side & Snapshot Prices",
-        spoken: "Always validate coupon rules—dates, segments, minimum spend, usage limits, and stacking—strictly on the server. Finally, when an order is created, snapshot the SKU, name, unit price, discount allocation, tax, and currency on the order line. Never recalculate an old order from today's catalog price.",
+        id: "m2-c6",
+        tag: "Ch 4 · Discounts & Promotions",
+        headline: "Validate Coupons & Stacking Strictly on the Server",
+        spoken: "Promotions depend on dates, segments, first-order flags, minimum spend, payment method, per-customer caps, and global redemption limits. Define whether discounts can stack, and never trust a discount sent by the browser.",
+        visualType: "pills",
+        items: [
+          "Coupon Code", "Start/End Window", "Customer Segment", "First-Order Flag",
+          "Min Spend / Qty", "Payment/Ship Method", "Per-User Limit",
+          "Global Cap", "Stacking Priority", "Server-Side Only"
+        ]
+      },
+      {
+        id: "m2-c7",
+        tag: "Ch 4 · Historical Integrity",
+        headline: "Snapshot the Agreed Price at Purchase Time",
+        spoken: "When creating an order, freeze the SKU, name, unit price, quantity, discount allocation, tax rate, currency, and line total directly on the OrderLine. Never recalculate old orders from today's catalog.",
         visualType: "snapshot",
         leftTitle: "Live Catalog (Mutable)",
         leftItems: ["SKU: TSHIRT-BLK-M", "Current Price: $35.00 (updated today)"],
@@ -207,7 +273,7 @@ currency   = models.CharField(max_length=3)  # e.g. "USD", "EGP"
   },
 
   // =========================================================================
-  // MODULE 3 — CHAPTER 5
+  // MODULE 3 — CHAPTER 5 (7 beats)
   // =========================================================================
   {
     id: "module-03",
@@ -222,47 +288,90 @@ currency   = models.CharField(max_length=3)  # e.g. "USD", "EGP"
     cues: [
       {
         id: "m3-c1",
-        tag: "Chapter 5 · Stock Model",
+        tag: "Ch 5 · Basic Stock Model",
         headline: "Available = On Hand − Reserved",
-        spoken: "Inventory is a concurrency problem, not a single integer column. At minimum, separate On Hand physical stock, Reserved stock held for active checkouts, and Available stock, which equals on hand minus reserved. Track every change in an auditable stock movement ledger recording SKU, location, delta, reason, and reference.",
+        spoken: "Inventory is a concurrency problem, not a single counter. Separate On Hand physical stock, Reserved stock allocated to active checkouts, and Available stock—plus damaged, quarantined, or safety stock in real warehouses.",
         visualType: "formula",
         lines: [
-          { op: " ", label: "On Hand", detail: "Physical units recorded at warehouse location" },
+          { op: " ", label: "On Hand", detail: "Physical units recorded at a warehouse location" },
           { op: "−", label: "Reserved", detail: "Temporarily allocated to active checkouts / orders" },
-          { op: "=", label: "Available", detail: "Sellable right now (excludes damaged / quarantined)", highlight: true }
+          { op: "=", label: "Available", detail: "Sellable now (excludes damaged / quarantined)", highlight: true }
         ]
       },
       {
         id: "m3-c2",
-        tag: "Chapter 5 · Concurrency",
-        headline: "Preventing Overselling Under Race Conditions",
-        spoken: "Imagine stock is one and two customers check out simultaneously. If both read available equals one before updating, you oversell. Prevent this in the database with atomic conditional updates, row-level locking via SELECT FOR UPDATE, or transactional reservation tables. Never rely casually on a Redis lock to replace SQL correctness.",
+        tag: "Ch 5 · Auditability",
+        headline: "Maintain an Append-Only Stock Movement Ledger",
+        spoken: "A balance alone never explains how stock reached that number. Keep an auditable movement ledger logging SKU, location, quantity delta, reason, reference ID, timestamp, and actor for every receipt, sale, return, or damage adjustment.",
+        visualType: "table",
+        headers: ["Movement", "Delta", "Reference", "Source"],
+        rows: [
+          ["Purchase Receipt", "+10", "PO-1042", "Warehouse"],
+          ["Order Fulfilment", "-2", "ORD-881", "Checkout"],
+          ["Inspected Return", "+1", "RMA-204", "QC Staff"],
+          ["Damage Write-off", "-1", "ADJ-019", "Supervisor"]
+        ]
+      },
+      {
+        id: "m3-c3",
+        tag: "Ch 5 · The Concurrency Bug",
+        headline: "Why Naive Read-Then-Write Oversells Stock",
+        spoken: "Suppose stock is one and two buyers check out at the exact same millisecond. If both requests independently read available equals one before writing back, both succeed—and you oversold an item you don't have.",
+        visualType: "hazards",
+        items: [
+          { icon: "👤", title: "Buyer A Reads", desc: "SELECT available → sees 1 unit available." },
+          { icon: "👤", title: "Buyer B Reads", desc: "Before A commits, B also sees 1 unit available!" },
+          { icon: "💥", title: "Both Commit", desc: "Both decrement stock → available hits -1 (Oversold!)." },
+          { icon: "🛠️", title: "The Fix", desc: "Enforce atomicity inside PostgreSQL / SQL Server." }
+        ]
+      },
+      {
+        id: "m3-c4",
+        tag: "Ch 5 · Row-Level Locking Sequence",
+        headline: "Serialize Concurrent Buyers Inside SQL",
+        spoken: "With PostgreSQL row-level locking via SELECT FOR UPDATE inside a transaction, Buyer A acquires the lock while Buyer B waits. Buyer A reserves the last unit; Buyer B wakes up, sees zero available, and gets a clean conflict.",
         visualType: "diagram",
-        diagramKey: "inventory-lock",
-        title: "Atomic Conditional Update vs Row Lock (PostgreSQL)",
-        code: `-- 1. Atomic conditional update (check affected row count == 1)
+        diagramKey: "inventory-lock"
+      },
+      {
+        id: "m3-c5",
+        tag: "Ch 5 · Four Defenses & The Redis Trap",
+        headline: "Atomic Updates, Reservations & Don't Replace SQL With Redis",
+        spoken: "You can also use an atomic conditional update—updating only where on hand minus reserved is sufficient and checking affected row count—or a centralized inventory service. Never casually use a Redis lock to replace SQL correctness.",
+        visualType: "code",
+        title: "Atomic Conditional Update + DB Check Constraint",
+        code: `-- Atomic conditional update (assert rowcount == 1)
 UPDATE inventory_balance
 SET reserved = reserved + 1
 WHERE sku_id = $1 AND warehouse_id = $2
   AND (on_hand - reserved) >= 1;
 
--- 2. Or row-level lock inside a transaction
-BEGIN;
-SELECT on_hand, reserved FROM inventory_balance
-WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
--- verify (on_hand - reserved) >= qty, then UPDATE & COMMIT;`
+-- Backstop invariant in PostgreSQL:
+ALTER TABLE inventory_balance
+  ADD CONSTRAINT chk_non_negative_avail CHECK (on_hand >= reserved);`
       },
       {
-        id: "m3-c3",
-        tag: "Chapter 5 · Reservations & Warehouses",
-        headline: "Expiring Reservations & Multi-Warehouse Reality",
-        spoken: "Reserve stock for a limited checkout window. When payment is confirmed, commit the deduction. If payment fails or times out, a background worker releases expired reservations back to available stock. And model stock per SKU and warehouse from day one—avoid a single global product stock column.",
+        id: "m3-c6",
+        tag: "Ch 5 · Reservation Expiry",
+        headline: "Hold Temporarily — Release Unpaid Stock Automatically",
+        spoken: "Reserve stock for a bounded checkout window. On confirmed payment, commit the deduction. On failure or timeout, a scheduled Celery job sweeps expired reservations and releases stock back to available.",
         visualType: "pipeline",
         items: [
-          { step: "01", label: "Checkout Starts", sub: "Create Reservation (TTL)" },
-          { step: "02", label: "Payment Attempt", sub: "Stock Protected" },
-          { step: "03a", label: "Paid", sub: "Commit & Deduct Ledger" },
-          { step: "03b", label: "Failed / Expired", sub: "Job Releases Stock" }
+          { step: "1", label: "Reserve (TTL)", sub: "Hold 15 Minutes" },
+          { step: "2", label: "Pay Attempt", sub: "Stock Protected" },
+          { step: "3a", label: "Paid", sub: "Commit & Deduct" },
+          { step: "3b", label: "Expired", sub: "Celery Releases" }
+        ]
+      },
+      {
+        id: "m3-c7",
+        tag: "Ch 5 · Multiple Warehouses",
+        headline: "Model Per (SKU, Warehouse) — Not One Global Column",
+        spoken: "Never assume one global product stock integer if you operate multiple locations. Track balances per SKU and warehouse, and decide warehouse selection, split fulfilment, transfers, and pick-shortage recovery upfront.",
+        visualType: "compare",
+        pairs: [
+          { left: "product.stock = 5", right: "(sku_id, warehouse_id) Balance", note: "3 in Cairo + 2 in Alex changes shipping & split rules" },
+          { left: "Implicit Routing", right: "Explicit Allocation Policy", note: "Decide split shipments, transfers & shortage fallback" }
         ]
       }
     ],
@@ -295,7 +404,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
   },
 
   // =========================================================================
-  // MODULE 4 — CHAPTERS 6–7
+  // MODULE 4 — CHAPTERS 6–7 (7 beats)
   // =========================================================================
   {
     id: "module-04",
@@ -310,36 +419,53 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     cues: [
       {
         id: "m4-c1",
-        tag: "Chapter 6 · Cart vs Checkout",
-        headline: "Cart Is Mutable; Checkout Revalidates Everything",
-        spoken: "A cart is a mutable intention—anonymous or logged in, often merged after login—never an authoritative order. At checkout, the server must revalidate everything: active SKUs, current prices, promotion eligibility, stock reservations, destination shipping rules, taxes, and the final total. Never trust a client-supplied total.",
-        visualType: "compare",
-        pairs: [
-          { left: "Cart", right: "Checkout Quote → Order", note: "Mutable selection vs server-revalidated durable commitment" },
-          { left: "Client Total", right: "Server Calculation", note: "Browser displays quote; backend owns final amount" },
-          { left: "Slow External Call", right: "DB Transaction", note: "Commit order/reservation BEFORE waiting on provider network I/O" }
+        tag: "Ch 6 · Cart Behaviour",
+        headline: "The Cart Is Mutable — Never an Authoritative Order",
+        spoken: "A cart can belong to an anonymous guest or logged-in account and merge after login. Because prices, stock, and product status change while a customer shops, treat cart contents as mutable and always revalidate.",
+        visualType: "pills",
+        items: [
+          "Anonymous Session Cart", "Authenticated Cart", "Merge on Login",
+          "Cross-Device Sync", "Inactive SKU Check", "Abandoned Cart Recovery"
         ]
       },
       {
         id: "m4-c2",
-        tag: "Chapter 6 · Safe Checkout Sequence",
-        headline: "Keep DB Transactions Short — Never Hold Over Network I/O",
-        spoken: "A reliable checkout validates permissions, recalculates totals, reserves stock, creates the order with price snapshots, creates a local payment attempt, and commits the database transaction—before calling the external payment provider. Holding a database transaction open across a slow network call starves your database.",
-        visualType: "diagram",
-        diagramKey: "checkout-txn",
-        items: [
-          { step: "01", label: "Validate", sub: "Cart, Auth, Coupon" },
-          { step: "02", label: "Recalculate", sub: "Price, Ship, Tax" },
-          { step: "03", label: "TXN Commit", sub: "Reserve + Order + Attempt" },
-          { step: "04", label: "Call Provider", sub: "Outside DB TXN" },
-          { step: "05", label: "Async Result", sub: "Signed Webhook" }
+        tag: "Ch 6 · Checkout Responsibilities",
+        headline: "Revalidate Everything & Calculate Totals on the Server",
+        spoken: "At checkout, revalidate active SKUs, quantities, live prices, promotions, stock reservations, destination shipping serviceability, taxes, and currency. Return a clear price breakdown—never trust a total from the client.",
+        visualType: "compare",
+        pairs: [
+          { left: "Client Quote", right: "Server Calculation", note: "Browser displays breakdown; backend owns final amount" },
+          { left: "Stale Cart Price", right: "Checkout Revalidation", note: "Recheck active status, promo rules, shipping & tax" }
         ]
       },
       {
         id: "m4-c3",
-        tag: "Chapter 7 · State Machines",
-        headline: "Separate the 4 Independent State Dimensions",
-        spoken: "Never reduce an order to a single boolean like is-paid, or cram unrelated concepts into one status column. Separate four dimensions: Order status, Payment status, Fulfilment status, and Return status. A paid order can still be unfulfilled, and a delivered order can later enter a return.",
+        tag: "Ch 6 · Transaction Boundary Sequence",
+        headline: "Commit DB Quickly — Call External Providers Outside the TXN",
+        spoken: "Validate, recalculate, reserve stock, create snapshotted order lines, create a local payment attempt, and commit your database transaction BEFORE calling the payment provider. Never hold database locks across slow external network I/O.",
+        visualType: "diagram",
+        diagramKey: "checkout-txn"
+      },
+      {
+        id: "m4-c4",
+        tag: "Ch 7 · Order Lifecycle",
+        headline: "Model Explicit Order Lifecycles — Not `is_paid`",
+        spoken: "An order is a long-lived business record—never reduce it to a vague boolean like is-paid. Map clear transitions from pending payment to confirmed, processing, shipped, delivered, failed, or cancelled.",
+        visualType: "pipeline",
+        items: [
+          { step: "1", label: "PENDING_PAYMENT", sub: "Awaiting Confirmation" },
+          { step: "2", label: "CONFIRMED", sub: "Payment Verified" },
+          { step: "3", label: "PROCESSING", sub: "Pick & Pack" },
+          { step: "4", label: "SHIPPED", sub: "Carrier Transit" },
+          { step: "5", label: "DELIVERED", sub: "Completed / Returnable" }
+        ]
+      },
+      {
+        id: "m4-c5",
+        tag: "Ch 7 · Separate State Dimensions",
+        headline: "Keep Order, Payment, Fulfilment & Return States Independent",
+        spoken: "Separate four independent state dimensions: Order status, Payment status, Fulfilment status, and Return status. A paid order can still be unfulfilled, a delivered order can enter a return, and a cancelled order may still need a refund.",
         visualType: "dimensions",
         dimensions: [
           { name: "Order Status", color: "#38bdf8", states: ["PENDING_PAYMENT", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] },
@@ -349,10 +475,25 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
         ]
       },
       {
-        id: "m4-c4",
-        tag: "Chapter 7 · Transitions & Line Quantities",
-        headline: "Enforce Valid Transitions & Track Line Quantities",
-        spoken: "Enforce allowed state transitions in your domain service layer and log every change with previous state, new state, actor, timestamp, and reason. On each order line, track ordered, fulfilled, cancelled, returned, and refunded quantities separately so partial shipments and partial refunds stay mathematically sound.",
+        id: "m4-c6",
+        tag: "Ch 7 · Enforced Transitions & Audits",
+        headline: "Reject Illegal Transitions & Log Full Status History",
+        spoken: "Never allow arbitrary status updates from random endpoints. Enforce allowed transitions inside a domain service layer and append every change to a status history recording previous state, new state, actor, timestamp, and reason.",
+        visualType: "code",
+        title: "Domain Transition Guard + Status History",
+        code: `ALLOWED_TRANSITIONS = {
+    "PENDING_PAYMENT": {"CONFIRMED", "PAYMENT_FAILED", "CANCELLED"},
+    "CONFIRMED":       {"PROCESSING", "CANCELLED"},
+    "PROCESSING":      {"SHIPPED", "CANCELLED"},
+    "SHIPPED":         {"DELIVERED", "DELIVERY_FAILED"},
+}
+# Every valid transition writes an immutable StatusHistory audit row`
+      },
+      {
+        id: "m4-c7",
+        tag: "Ch 7 · Order Line Quantities",
+        headline: "Track Line-Level Quantities for Partial Flows",
+        spoken: "On each OrderLine, track ordered, fulfilled, cancelled, returned, and refunded quantities with strict invariants—so partial shipments and partial refunds always reconcile cleanly.",
         visualType: "table",
         headers: ["OrderLine Field", "Purpose", "Invariant"],
         rows: [
@@ -392,7 +533,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
   },
 
   // =========================================================================
-  // MODULE 5 — CHAPTER 8
+  // MODULE 5 — CHAPTER 8 (7 beats)
   // =========================================================================
   {
     id: "module-05",
@@ -407,62 +548,94 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     cues: [
       {
         id: "m5-c1",
-        tag: "Chapter 8 · Payment Concepts",
-        headline: "The Most Failure-Prone Integration",
-        spoken: "Payments are the most failure-prone integration in ecommerce. Know the core lifecycle: Payment Intent, Authorization, Capture, Void, Refund, and Settlement. Model four distinct records—Payment, Payment Attempt, Payment Event, and Refund—because one order can have multiple attempts and multiple partial refunds.",
-        visualType: "table",
-        headers: ["Model", "Role", "Key Detail"],
-        rows: [
-          ["Payment", "Logical payment for an order", "Tracks overall payment status"],
-          ["PaymentAttempt", "Each try with a provider", "Unique internal ID + idempotency key + provider ref"],
-          ["PaymentEvent", "Incoming webhook log", "UNIQUE(provider_event_id) prevents double processing"],
-          ["Refund", "Full or partial money return", "Amount, currency, reason, actor, provider ref"]
+        tag: "Ch 8 · Payment Lifecycle",
+        headline: "Intent, Authorization, Capture, Void, Refund & Settlement",
+        spoken: "Payments are the most failure-prone ecommerce integration. Master the core terms: Payment Intent creates a session, Authorization reserves funds, Capture collects them, Void cancels before capture, Refund returns collected funds, and Settlement pays out net of fees.",
+        visualType: "pipeline",
+        items: [
+          { step: "1", label: "Intent", sub: "Provider Session" },
+          { step: "2", label: "Authorize", sub: "Funds Reserved" },
+          { step: "3", label: "Capture", sub: "Funds Collected" },
+          { step: "4", label: "Void / Refund", sub: "Cancel or Return" },
+          { step: "5", label: "Settlement", sub: "Net Bank Payout" }
         ]
       },
       {
         id: "m5-c2",
-        tag: "Chapter 8 · Golden Rule",
-        headline: "Never Trust the Browser Redirect Alone",
-        spoken: "Never trust the browser redirect to slash payment slash success as proof of payment. A customer can spoof it, or close their browser before returning. Treat the redirect purely as a user-experience hint. Confirm payment only via a cryptographically verified webhook or a server-to-server provider lookup.",
-        visualType: "hazards",
-        items: [
-          { icon: "🌐", title: "Browser Redirect", desc: "UX hint only — user might close tab or tamper URL." },
-          { icon: "🔐", title: "Signed Webhook", desc: "Verify HMAC signature + amount + currency + order match." },
-          { icon: "🔁", title: "Server Lookup", desc: "Fallback verification when webhooks are delayed or missed." },
-          { icon: "🛡️", title: "Zero Raw Card Data", desc: "Use hosted checkout / tokenization; keep secrets out of logs." }
+        tag: "Ch 8 · Recommended Data Model",
+        headline: "One Order Can Have Many Attempts & Partial Refunds",
+        spoken: "Never assume one order equals one gateway call. Model four tables: Payment for the logical record, PaymentAttempt for each retry, PaymentEvent for incoming webhooks, and Refund for full or partial money returns.",
+        visualType: "table",
+        headers: ["Model", "Role", "Key Protection"],
+        rows: [
+          ["Payment", "Logical payment for an order", "Tracks overall payment lifecycle"],
+          ["PaymentAttempt", "Each try with a provider", "Unique internal ID + Idempotency-Key + provider_ref"],
+          ["PaymentEvent", "Incoming webhook audit log", "UNIQUE(provider_event_id) blocks duplicates"],
+          ["Refund", "Full or partial refund record", "Amount, currency, reason, actor, provider ref"]
         ]
       },
       {
         id: "m5-c3",
-        tag: "Chapter 8 · Webhook Reality & Idempotency",
-        headline: "Duplicates, Delays & Out-of-Order Delivery",
-        spoken: "Assume every webhook can arrive five times, late, or out of order. Verify signatures, validate amount and currency—not just status—and enforce a database uniqueness constraint on the provider event ID. If payment succeeded arrives five times, your system must transition the order and trigger fulfilment exactly once.",
-        visualType: "diagram",
-        diagramKey: "payment-webhook",
-        title: "Idempotent Webhook Processing",
-        code: `with transaction.atomic():
-    # DB UNIQUE constraint on provider_event_id guards against races
-    event, created = PaymentEvent.objects.get_or_create(
-        provider_event_id=payload["id"],
-        defaults={"payload_meta": safe_meta}
-    )
-    if not created:
-        return HttpResponse(status=200)  # Safe duplicate no-op
-
-    verify_amount_and_currency(attempt, payload)
-    transition_payment_and_order_once(attempt, "CAPTURED")`
+        tag: "Ch 8 · Golden Rule",
+        headline: "Never Trust the Browser Redirect Alone",
+        spoken: "A customer landing on slash payment slash success proves nothing—they could tamper with the URL, or close their tab after paying. Treat redirects purely as a UI signal; confirm payment via signed webhook or server-to-server lookup.",
+        visualType: "hazards",
+        items: [
+          { icon: "🌐", title: "Browser Redirect", desc: "UX signal only — user can close tab or spoof URL." },
+          { icon: "🔐", title: "Signed Webhook", desc: "Verify HMAC signature + amount + currency + order." },
+          { icon: "🔍", title: "Server Status Lookup", desc: "Fallback verification when webhooks are delayed." },
+          { icon: "⚡", title: "Async Follow-up", desc: "Trigger emails & fulfilment via outbox post-commit." }
+        ]
       },
       {
         id: "m5-c4",
-        tag: "Chapter 8 · Reconciliation & Local Providers",
-        headline: "Reconcile Everything & Know Your Provider",
-        spoken: "Webhooks alone are not an accounting strategy. Build periodic reconciliation comparing internal attempts, provider transactions, settlements, refunds, chargebacks, and bank deposits. And study your exact provider mode—such as Paymob hosted checkout, wallets, or cards—never assuming two providers behave identically.",
+        tag: "Ch 8 · Webhook Chaos Sequence",
+        headline: "Webhooks Arrive Duplicate, Delayed & Out of Order",
+        spoken: "Design webhooks assuming every event can arrive five times, late, or out of order. Verify the signature, insert the provider event ID under a unique database constraint, and safely no-op duplicates.",
+        visualType: "diagram",
+        diagramKey: "payment-webhook"
+      },
+      {
+        id: "m5-c5",
+        tag: "Ch 8 · Database-Backed Idempotency",
+        headline: "Enforce Uniqueness in SQL — Not Just In-Memory",
+        spoken: "If payment succeeded arrives five times, your system must never dispatch five shipments or deduct stock five times. A database unique constraint on provider event ID beats application-only check-then-insert logic under races.",
+        visualType: "code",
+        title: "Idempotent Webhook Transaction",
+        code: `with transaction.atomic():
+    event, created = PaymentEvent.objects.get_or_create(
+        provider_event_id=payload["id"],  # UNIQUE in PostgreSQL
+        defaults={"safe_meta": safe_meta},
+    )
+    if not created:
+        return HttpResponse(status=200)   # Safe duplicate no-op
+
+    verify_amount_and_currency(attempt, payload)
+    confirm_payment_and_emit_outbox(attempt)`
+      },
+      {
+        id: "m5-c6",
+        tag: "Ch 8 · Payment Reconciliation",
+        headline: "Webhooks Alone Are Not an Accounting Strategy",
+        spoken: "Build scheduled reconciliation comparing internal payment attempts, provider transactions, net settlements, refunds, chargebacks, and bank deposits. Reconciliation catches missed callbacks, amount mismatches, and operational mistakes.",
         visualType: "pipeline",
         items: [
           { step: "1", label: "Internal Attempts", sub: "Your SQL Ledger" },
-          { step: "2", label: "Provider Txns", sub: "Gateway API" },
+          { step: "2", label: "Provider Txns", sub: "Gateway Report" },
           { step: "3", label: "Settlements", sub: "Net of Fees" },
-          { step: "4", label: "Bank Deposits", sub: "Reconciled Truth" }
+          { step: "4", label: "Bank Deposits", sub: "Exceptions Flagged" }
+        ]
+      },
+      {
+        id: "m5-c7",
+        tag: "Ch 8 · PCI Security & Regional Gateways",
+        headline: "Never Store Card Numbers & Know Your Exact Provider Mode",
+        spoken: "Never store raw card numbers or CVV, use tokenized or hosted checkout, keep secrets out of logs, and audit refunds. For regional gateways like Paymob, verify your exact integration mode—hosted checkout, wallet, card, or cash—rather than assuming uniform behavior.",
+        visualType: "pills",
+        items: [
+          "Zero Raw PAN / CVV", "Hosted / Tokenized Fields", "HTTPS Everywhere",
+          "Secrets Out of Logs", "Audited Refund Permissions", "PCI DSS Scope",
+          "Verify Exact Paymob / Provider Mode"
         ]
       }
     ],
@@ -495,7 +668,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
   },
 
   // =========================================================================
-  // MODULE 6 — CHAPTERS 9–12
+  // MODULE 6 — CHAPTERS 9–12 (8 beats)
   // =========================================================================
   {
     id: "module-06",
@@ -510,52 +683,92 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     cues: [
       {
         id: "m6-c1",
-        tag: "Chapter 9 · Shipping & Fulfilment",
-        headline: "Shipment Is Not the Same as Order",
-        spoken: "Shipping has its own rules: zones, weights, COD fees, remote surcharges, and free-shipping thresholds—all calculated on the server, never trusted from the frontend. Model Shipments separately from Orders so one order can split into multiple packages, each with its own carrier, tracking number, and defensive carrier webhook handling.",
-        visualType: "compare",
-        pairs: [
-          { left: "1 Order", right: "N Shipments", note: "Split packages across warehouses or carriers" },
-          { left: "Carrier Webhook", right: "Internal State", note: "Authenticate, deduplicate, and map external statuses" },
-          { left: "Shipping Fee", right: "Backend Rules / API", note: "Depends on destination, weight, speed, COD fee" }
+        tag: "Ch 9 · Shipping Rules",
+        headline: "Calculate Shipping Fees Server-Side From Trusted Rules",
+        spoken: "Shipping is its own domain covering delivery zones, free-shipping thresholds, scheduled delivery, carrier selection, labels, and cash on delivery. Always calculate fees on the server from destination, weight, speed, COD fees, and remote surcharges.",
+        visualType: "pills",
+        items: [
+          "Delivery Zones", "Weight & Dimensions", "Free-Ship Threshold",
+          "Same-Day / Scheduled", "COD Fee", "Remote Surcharge",
+          "Carrier Labels", "Server-Calculated Only"
         ]
       },
       {
         id: "m6-c2",
-        tag: "Chapter 10 · Returns & Refunds",
-        headline: "Inspect Before Restocking — Never Auto-Restock",
-        spoken: "Returns are a controlled workflow, not a single status flip: request, eligibility check, approval, pickup, warehouse receipt, and inspection. Classify returned items as sellable, damaged, or missing before issuing refunds or adjusting stock. Never automatically add returned items back to available stock before warehouse inspection confirms they are sellable.",
-        visualType: "diagram",
-        diagramKey: "rma-flow",
-        items: [
-          { step: "01", label: "RMA Request", sub: "Check Window" },
-          { step: "02", label: "Approve", sub: "Arrange Pickup" },
-          { step: "03", label: "Inspect", sub: "Sellable vs Damaged" },
-          { step: "04", label: "Refund", sub: "Full / Partial / COD" },
-          { step: "05", label: "Restock?", sub: "Only If Sellable!" }
+        tag: "Ch 9 · Split Fulfilment & Carrier Webhooks",
+        headline: "Shipment Is Not the Same as Order",
+        spoken: "One order can split into multiple shipments across carriers or warehouses, each with its own tracking number and delivery events. Handle carrier webhooks just as defensively as payment webhooks: authenticate, deduplicate, and map external states.",
+        visualType: "compare",
+        pairs: [
+          { left: "1 Order", right: "N Shipments", note: "Each package owns carrier, tracking number & delivery status" },
+          { left: "Raw Carrier Event", right: "Defensive Webhook Handler", note: "Verify, deduplicate, tolerate delays & map internal state" }
         ]
       },
       {
         id: "m6-c3",
-        tag: "Chapter 11 · Customers & Addresses",
-        headline: "Snapshot Order Addresses & Enforce Ownership",
-        spoken: "Support both accounts and guest checkout cleanly. When a customer edits a saved address later, historical orders must not silently change—snapshot the shipping and billing address on the order. And enforce object-level authorization in every backend query so no customer can read another customer's cart, address, or order.",
-        visualType: "snapshot",
-        leftTitle: "Customer Saved Address (Edited)",
-        leftItems: ["Street: 99 New Nile Ave, Cairo", "Updated: Today"],
-        rightTitle: "Historical Order #1042 (Address Snapshot)",
-        rightItems: ["Shipped To: 12 Old Tahrir St, Cairo", "Preserved immutably for audit & carrier proof"]
+        tag: "Ch 10 · RMA & Inspection Flow",
+        headline: "Inspect Returned Goods Before Restocking",
+        spoken: "Returns follow a nine-step controlled workflow: request, eligibility window, approval, pickup, receipt, and warehouse inspection. Never automatically restock returned items until inspection confirms they are sellable rather than damaged or missing.",
+        visualType: "diagram",
+        diagramKey: "rma-flow"
       },
       {
         id: "m6-c4",
-        tag: "Chapter 12 · Search & Discovery",
-        headline: "Search Indexes Are Derived Read Models",
-        spoken: "For product discovery, a relational database works well early on; at larger scale, Elasticsearch or OpenSearch adds facets, synonyms, and typo tolerance. Remember: a search index is a derived read model, never the source of truth—plan for reliable reindexing. And prefer cursor or keyset pagination over expensive deep offsets.",
+        tag: "Ch 10 · Return & Refund Edge Cases",
+        headline: "Clarify Partial Returns, Coupons & COD Refunds",
+        spoken: "Decide the hard return questions upfront: partial line quantities, who pays return shipping, whether original shipping is refundable, how partial returns affect coupons, and how cash-on-delivery orders get refunded.",
+        visualType: "hazards",
+        items: [
+          { icon: "📦", title: "Partial Line Returns", desc: "Returning 1 of 3 units on a discounted order line." },
+          { icon: "🎟️", title: "Coupon Recalculation", desc: "Order drops below minimum spend after partial return." },
+          { icon: "💵", title: "COD Refunds", desc: "Bank transfer, wallet credit, or store voucher workflow." },
+          { icon: "🚚", title: "Shipping Refundability", desc: "Clarify original & return shipping cost ownership." }
+        ]
+      },
+      {
+        id: "m6-c5",
+        tag: "Ch 11 · Customers & Authorization",
+        headline: "Accounts, Guest Checkout & Strict Object Ownership",
+        spoken: "Support registration, password resets, saved addresses, wishlists, guest checkout, and account anonymization. Enforce object-level authorization in every backend query—never rely on the frontend to stop one customer viewing another's order.",
+        visualType: "code",
+        title: "Backend Object-Level Authorization (Django)",
+        code: `# GOOD: Scope every query to the authenticated customer
+order = get_object_or_404(
+    Order.objects.prefetch_related("lines", "shipments"),
+    id=order_id,
+    customer=request.user,  # Prevents IDOR / BOLA!
+)`
+      },
+      {
+        id: "m6-c6",
+        tag: "Ch 11 · Address Modelling",
+        headline: "Snapshot Order Addresses So History Never Mutates",
+        spoken: "When a customer edits their saved address after moving, old orders must never silently change. Snapshot the shipping and billing address directly on the order or preserve immutable address versions.",
+        visualType: "snapshot",
+        leftTitle: "Saved Address Book (Edited)",
+        leftItems: ["Street: 99 New Nile Ave, Cairo", "Updated: Today"],
+        rightTitle: "Historical Order #1042 (Snapshot)",
+        rightItems: ["Shipped To: 12 Old Tahrir St, Cairo", "Preserved immutably for carrier & audit proof"]
+      },
+      {
+        id: "m6-c7",
+        tag: "Ch 12 · Search & Discovery",
+        headline: "A Search Engine Is a Derived Read Model",
+        spoken: "SQL handles small catalogs fine. At scale, Elasticsearch or OpenSearch powers full-text search, facets, synonyms, and typo tolerance. Remember: the search index is a derived read model, never truth—plan for reliable reindexing and eventual consistency.",
         visualType: "compare",
         pairs: [
-          { left: "SQL Database", right: "Source of Truth", note: "Authoritative catalog, price, and stock" },
-          { left: "Search Engine", right: "Derived Read Model", note: "Eventually consistent; rebuildable via reindex" },
-          { left: "Offset Pagination", right: "Cursor / Keyset", note: "Cursor avoids deep scan cost & shifting duplicates" }
+          { left: "PostgreSQL / SQL", right: "Authoritative Source of Truth", note: "Owns canonical catalog, pricing & stock" },
+          { left: "OpenSearch / Elastic", right: "Derived Read Model", note: "Facets, synonyms, typos — rebuildable via reindex" }
+        ]
+      },
+      {
+        id: "m6-c8",
+        tag: "Ch 12 · Pagination Strategy",
+        headline: "Prefer Cursor / Keyset Pagination at Scale",
+        spoken: "Offset pagination is simple but becomes slow at deep pages and duplicates or skips rows while catalogs change. Use cursor or keyset pagination for large catalogs and feeds.",
+        visualType: "compare",
+        pairs: [
+          { left: "OFFSET 10000 LIMIT 20", right: "Cursor / Keyset Pagination", note: "Avoids scanning 10,000 rows & prevents shifting duplicates" }
         ]
       }
     ],
@@ -588,7 +801,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
   },
 
   // =========================================================================
-  // MODULE 7 — CHAPTERS 13–14
+  // MODULE 7 — CHAPTERS 13–14 (8 beats)
   // =========================================================================
   {
     id: "module-07",
@@ -603,9 +816,9 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     cues: [
       {
         id: "m7-c1",
-        tag: "Chapter 13 · Modular Monolith",
-        headline: "Start With a Clean Modular Monolith",
-        spoken: "Start with a modular monolith unless you have a measurable reason for microservices—like independent scaling, security isolation, or separate team ownership. Structure clean layers: API, Application Services, Domain rules, and Infrastructure. Keep business logic out of views, serializers, signals, and model save methods.",
+        tag: "Ch 13 · Modular Monolith",
+        headline: "Start With a Modular Monolith & 4 Clean Layers",
+        spoken: "Start with a modular monolith—separate Django apps with clean boundaries and no circular imports. Keep business logic out of views, serializers, signals, and model save methods by layering API, Application Services, Domain rules, and Infrastructure.",
         visualType: "layers",
         layers: [
           { name: "API Layer", desc: "HTTP parsing, auth, validation, response mapping", color: "#38bdf8" },
@@ -616,44 +829,85 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
       },
       {
         id: "m7-c2",
-        tag: "Chapter 13 · Async & Dual-Write",
-        headline: "Solve the Dual-Write Bug With Transactional Outbox",
-        spoken: "Offload emails, invoices, search indexing, expiry sweeps, and reconciliation to background workers like Celery—and make every task idempotent because delivery is at-least-once. Watch out for the dual-write bug: if your process crashes between committing an order and publishing a task, the event vanishes. Fix it with a Transactional Outbox written in the same database transaction.",
+        tag: "Ch 13 · Microservices Reality",
+        headline: "Split Only for Measurable Need — Not Hype",
+        spoken: "Only extract a microservice for measurable reasons: independent scaling, separate deployment ownership, distinct security boundaries, or team structure. Microservices add network failures, distributed transactions, and observability overhead.",
+        visualType: "compare",
+        pairs: [
+          { left: "Premature Microservices", right: "Modular Monolith First", note: "Avoids distributed transactions & network failure tax early" },
+          { left: "Valid Split Trigger", right: "Measurable Boundary Need", note: "Independent scale, security isolation, or dedicated team" }
+        ]
+      },
+      {
+        id: "m7-c3",
+        tag: "Ch 13 · Sync vs Async Work",
+        headline: "Design Every Celery Task as At-Least-Once & Idempotent",
+        spoken: "Keep bounded customer answers synchronous, and offload emails, invoices, carrier polling, indexing, expiry sweeps, and reconciliation to Celery. Design tasks as idempotent with timeouts, exponential backoff with jitter, and dead-letter recovery.",
+        visualType: "pills",
+        items: [
+          "Emails & SMS", "PDF Invoices", "Search Indexing", "Reservation Expiry",
+          "Reconciliation", "Idempotent Tasks", "Backoff + Jitter", "Dead-Letter Queue"
+        ]
+      },
+      {
+        id: "m7-c4",
+        tag: "Ch 13 · Dual-Write vs Outbox Sequence",
+        headline: "Eliminate Lost Events With Transactional Outbox",
+        spoken: "Watch out for the dual-write bug: if your process crashes between committing an order and publishing a Celery task, the event vanishes forever. A Transactional Outbox commits the order and outbox event atomically in one SQL transaction.",
         visualType: "diagram",
-        diagramKey: "outbox-seq",
-        title: "Transactional Outbox Pattern",
+        diagramKey: "outbox-seq"
+      },
+      {
+        id: "m7-c5",
+        tag: "Ch 13 · Outbox Implementation",
+        headline: "Why `on_commit()` Isn't Enough for Critical Events",
+        spoken: "Django's transaction on-commit prevents tasks firing before commit, yet still has a crash window between commit and broker delivery. Writing an OutboxEvent row and relaying with FOR UPDATE SKIP LOCKED closes that gap completely.",
+        visualType: "code",
+        title: "Atomic Outbox Write (Django + PostgreSQL)",
         code: `with transaction.atomic():
     order = Order.objects.create(...)
-    # Written in the SAME atomic DB transaction!
     OutboxEvent.objects.create(
         event_type="ORDER_CONFIRMED",
         aggregate_id=order.id,
         payload={"order_id": str(order.id)},
     )
-# Relay worker polls undelivered OutboxEvents → publishes → marks delivered
-# Consumers still enforce idempotency (at-least-once delivery)!`
+# Relay polls PENDING rows (FOR UPDATE SKIP LOCKED) → Broker → DELIVERED`
       },
       {
-        id: "m7-c3",
-        tag: "Chapter 13 · Caching Rules",
+        id: "m7-c6",
+        tag: "Ch 13 · Caching Strategy",
         headline: "Cache Read Models — Never Financial or Stock Truth",
-        spoken: "Cache safely: category trees, product read models, menus, and shipping zones are great candidates. Be very careful caching stock availability, customer-specific prices, coupon eligibility, cart totals, or payment status. A cache must never become the authority for financial or inventory correctness.",
+        spoken: "Cache category trees, product read models, menus, and shipping zones with clear TTLs. Be cautious caching stock availability, customer-specific prices, coupon eligibility, cart totals, or payment status—caches are never authoritative.",
         visualType: "compare",
         pairs: [
-          { left: "Safe to Cache", right: "Category trees, product details, menus, static config", note: "High read/write ratio, bounded staleness acceptable" },
-          { left: "Danger Zone", right: "Stock availability, payment status, coupon limits, cart totals", note: "Volatile or user-specific — SQL remains source of truth" }
+          { left: "Safe to Cache", right: "Category trees, product details, menus, config", note: "High read ratio; bounded staleness acceptable" },
+          { left: "Never Authoritative", right: "Stock, payment status, coupon caps, cart totals", note: "SQL transactions remain single source of truth" }
         ]
       },
       {
-        id: "m7-c4",
-        tag: "Chapter 14 · Database Modelling",
-        headline: "Database Constraints Are Business Protection",
-        spoken: "Ecommerce is deeply relational and transaction-heavy. Don't rely on application checks alone—enforce invariants in the database with unique constraints on SKUs, order numbers, idempotency keys, and provider event IDs, plus positive-quantity checks and composite indexes matching real query plans.",
+        id: "m7-c7",
+        tag: "Ch 14 · Database Constraints",
+        headline: "Constraints Are Your Last Line of Business Protection",
+        spoken: "Application validation improves error messages, while database constraints protect invariants against concurrency races and alternate code paths: unique SKUs, unique order numbers, unique idempotency and webhook keys, and positive-quantity checks.",
         visualType: "pills",
         items: [
-          "UNIQUE(sku)", "UNIQUE(provider_event_id)", "UNIQUE(idempotency_key)",
-          "CHECK(qty > 0)", "CHECK(amount >= 0)", "UNIQUE(sku_id, warehouse_id)",
-          "INDEX(customer_id, created_at)", "INDEX(expires_at)"
+          "UNIQUE(sku)", "UNIQUE(order_number)", "UNIQUE(provider_event_id)",
+          "UNIQUE(idempotency_key)", "UNIQUE(sku_id, warehouse_id)",
+          "CHECK(qty > 0)", "CHECK(amount >= 0)", "Valid Foreign Keys"
+        ]
+      },
+      {
+        id: "m7-c8",
+        tag: "Ch 14 · Indexes, Isolation & Data Mistakes",
+        headline: "Index Real Queries & Master Transactions",
+        spoken: "Index for actual query plans—such as customer order history, operations status queues, and reservation expiry—while remembering every index costs write speed. Understand isolation levels, lock ordering, and deadlocks, and never overwrite payment attempts.",
+        visualType: "table",
+        headers: ["Hot Query Pattern", "Recommended Index"],
+        rows: [
+          ["Customer Order History", "(customer_id, created_at DESC)"],
+          ["Ops Stuck-Order Queue", "(order_status, created_at)"],
+          ["Inventory Lookup & Lock", "UNIQUE (sku_id, warehouse_id)"],
+          ["Reservation Sweeper", "(status, expires_at)"]
         ]
       }
     ],
@@ -686,7 +940,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
   },
 
   // =========================================================================
-  // MODULE 8 — CHAPTERS 15–16
+  // MODULE 8 — CHAPTERS 15–16 (7 beats)
   // =========================================================================
   {
     id: "module-08",
@@ -701,51 +955,87 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     cues: [
       {
         id: "m8-c1",
-        tag: "Chapter 15 · Use-Case APIs",
-        headline: "Express Business Operations, Not Raw State Mutations",
-        spoken: "Design ecommerce APIs around clear business operations—like checkout quote, place order, cancel order, issue refund, and receive webhook—never letting the client directly dictate internal states. Eliminate N-plus-one queries with select-related and prefetch-related, paginate lists, and attach idempotency keys to retryable writes.",
+        tag: "Ch 15 · Use-Case Oriented APIs",
+        headline: "Expose Business Operations — Never Raw Internal State",
+        spoken: "Design APIs around explicit business operations—catalog listing, cart mutations, checkout quote, order placement, cancel, refund, shipments, returns, and provider webhooks—so clients never directly mutate internal status fields.",
         visualType: "code",
         title: "Use-Case Oriented REST Endpoints",
-        code: `POST   /api/checkout/quote/           # Estimate only (not a lock!)
+        code: `POST   /api/checkout/quote/           # Non-binding preview
 POST   /api/orders/                   # Revalidates + Idempotency-Key
 POST   /api/orders/{id}/cancel/       # Enforces domain transition
 POST   /api/payments/{id}/refunds/    # Audited + role-restricted
-POST   /api/webhooks/payment-provider/# Signature + UNIQUE event_id`
+POST   /api/webhooks/payment-provider/# HMAC + UNIQUE event_id`
       },
       {
         id: "m8-c2",
-        tag: "Chapter 15 · Quote vs Order",
-        headline: "A Checkout Quote Is Not a Guarantee",
-        spoken: "Understand the difference between a quote and an order. A checkout quote computes an expected breakdown, but prices or stock can change before the user clicks Buy. At order placement, always revalidate and either accept the current terms or return a clear conflict so the customer can review the change.",
+        tag: "Ch 15 · Quote vs Order",
+        headline: "A Checkout Quote Is a Preview, Not a Lock",
+        spoken: "A checkout quote computes an expected total, but price or stock can still change before checkout completes. Always revalidate at order placement and return a clear conflict if terms changed so the customer can review.",
         visualType: "compare",
         pairs: [
-          { left: "POST /checkout/quote", right: "Non-binding Preview", note: "Calculates price, tax, shipping without committing" },
-          { left: "POST /orders", right: "Authoritative Revalidation", note: "Re-checks price & stock; returns 409 Conflict if changed" }
+          { left: "POST /checkout/quote", right: "Non-binding Preview", note: "Calculates price, tax, shipping without reserving" },
+          { left: "POST /orders", right: "Authoritative Revalidation", note: "Re-checks price & stock; returns 409 Conflict on drift" }
         ]
       },
       {
         id: "m8-c3",
-        tag: "Chapter 16 · Security & Abuse",
-        headline: "Security Failures Directly Cost Money",
-        spoken: "In ecommerce, security failures directly cost money. Enforce object-level authorization everywhere to stop IDOR attacks. Layer rate limits on login, OTP, coupon attempts, and checkout. Defend against coupon brute-forcing, card testing, inventory hoarding via repeated reservations, price manipulation, and ID enumeration.",
-        visualType: "hazards",
+        tag: "Ch 15 · API Engineering Checklist",
+        headline: "Kill N+1 Queries, Version Cleanly & Enforce Idempotency",
+        spoken: "Validate types and currencies strictly, keep error formats consistent, paginate lists, kill N-plus-one queries with select-related and prefetch-related, apply idempotency on retryable writes, rate-limit expensive routes, and never leak secrets or stack traces.",
+        visualType: "pills",
         items: [
-          { icon: "🔓", title: "IDOR / BOLA", desc: "Accessing `/api/orders/999` belonging to another customer." },
-          { icon: "🎟️", title: "Coupon Brute Force", desc: "Automated guessing of promo codes without rate limiting." },
-          { icon: "📦", title: "Inventory Hoarding", desc: "Bots locking up stock via endless unpaid reservations." },
-          { icon: "💲", title: "Price Tampering", desc: "Modifying `total` or `discount` inside browser payloads." }
+          "Strict Validation", "Object Ownership", "Consistent Errors", "Pagination",
+          "select_related / prefetch_related", "Idempotency Keys", "Rate Limits", "Zero Secret Leaks"
         ]
       },
       {
         id: "m8-c4",
-        tag: "Chapter 16 · Staff Protection",
-        headline: "Admin Actions Can Be More Dangerous Than Customer Endpoints",
-        spoken: "Protect staff operations with equal rigor. Require MFA, least-privilege roles, and immutable audit logs for anyone who can edit prices, adjust inventory, issue refunds, cancel orders, export customer data, or touch payment settings.",
+        tag: "Ch 16 · Core Security Controls",
+        headline: "Security Failures Directly Cost Money",
+        spoken: "Ecommerce handles accounts, addresses, and financial flows. Enforce authentication plus object-level checks against IDOR, strong password hashing, HTTPS, CSRF and strict CORS, parameterized SQL, secrets rotation, and tested backup restores.",
         visualType: "pills",
         items: [
-          "Staff MFA", "Least-Privilege RBAC", "Audited Refunds",
-          "Audited Stock Adjustments", "Strict CORS & CSRF", "Secrets Rotation",
-          "Parameterized SQL", "Tested Backup Restores"
+          "Auth + IDOR / BOLA Checks", "Strong Password Hash", "HTTPS & Secure Cookies",
+          "CSRF & Strict CORS", "Parameterized SQL", "Secrets Rotation",
+          "Least-Privilege DB User", "Tested Backup Restores"
+        ]
+      },
+      {
+        id: "m8-c5",
+        tag: "Ch 16 · Common Ecommerce Abuse",
+        headline: "Defend Against Real Financial & Bot Attacks",
+        spoken: "Plan for real-world abuse: coupon brute-forcing, account takeover, card testing, fake orders, inventory hoarding through repeated reservations, price manipulation, refund abuse, automated scraping, wallet abuse, and ID enumeration.",
+        visualType: "hazards",
+        items: [
+          { icon: "🔓", title: "IDOR & Enumeration", desc: "Guessing `/orders/1042` belonging to another customer." },
+          { icon: "🎟️", title: "Coupon Brute Force", desc: "Bots hammering promo codes without rate limits." },
+          { icon: "📦", title: "Inventory Hoarding", desc: "Bots locking up limited SKUs via unpaid reservations." },
+          { icon: "💳", title: "Card Testing & Tampering", desc: "Stolen-card probes & altered client price payloads." }
+        ]
+      },
+      {
+        id: "m8-c6",
+        tag: "Ch 16 · Protect Staff Operations",
+        headline: "Admin Endpoints Carry Higher Blast Radius Than Customer APIs",
+        spoken: "Restrict who can edit prices, adjust stock, issue refunds, cancel orders, export customer PII, or modify payment settings. Require MFA for staff and record an immutable audit trail of who did what and when.",
+        visualType: "table",
+        headers: ["Privileged Action", "Required Controls"],
+        rows: [
+          ["Issue Refund / Price Change", "RBAC role + MFA + Immutable Audit Log"],
+          ["Manual Stock Adjustment", "Mandatory reason code + StockMovement actor"],
+          ["Customer Data Export / Gateway Config", "Strict least-privilege + approval & alert"]
+        ]
+      },
+      {
+        id: "m8-c7",
+        tag: "Ch 16 · Defense in Depth",
+        headline: "Use Layered Controls — Never Rely on CAPTCHA Alone",
+        spoken: "A CAPTCHA alone will never save a vulnerable backend. Layer server-side calculation, database constraints, rate limiting, reservation caps, RBAC, and audit logging together.",
+        visualType: "layers",
+        layers: [
+          { name: "Edge Layer", desc: "TLS, WAF, bot detection & IP/account rate limits", color: "#38bdf8" },
+          { name: "API & Auth Layer", desc: "Object-level ownership, RBAC, CSRF/CORS, strict schemas", color: "#fbbf24" },
+          { name: "Domain & DB Layer", desc: "Server-side pricing, reservation caps, UNIQUE constraints, audit logs", color: "#34d399" }
         ]
       }
     ],
@@ -778,7 +1068,7 @@ POST   /api/webhooks/payment-provider/# Signature + UNIQUE event_id`
   },
 
   // =========================================================================
-  // MODULE 9 — CHAPTERS 17–21
+  // MODULE 9 — CHAPTERS 17–21 (8 beats)
   // =========================================================================
   {
     id: "module-09",
@@ -793,53 +1083,99 @@ POST   /api/webhooks/payment-provider/# Signature + UNIQUE event_id`
     cues: [
       {
         id: "m9-c1",
-        tag: "Chapter 17 · Testing Strategy",
-        headline: "Test Money, Concurrency, Retries & Real DB Locks",
-        spoken: "Happy-path unit tests are not enough. Test the scary cases: two buyers racing for the last unit, double-clicked orders, duplicate webhooks, expired reservations arriving after payment, and Celery tasks running twice. Run concurrency and transaction tests on your real PostgreSQL or SQL Server engine—SQLite hides locking behavior.",
+        tag: "Ch 17 · 7 Layers of Testing",
+        headline: "Go Far Beyond Happy-Path Unit Tests",
+        spoken: "The highest-value ecommerce tests protect money, concurrency, retries, and state machines across seven layers: unit, integration, API contract, end-to-end, concurrency, failure-injection, and regression tests.",
         visualType: "pills",
         items: [
           "1. Unit (Pricing/States)", "2. Integration (TXNs/Celery)", "3. API Contracts",
-          "4. E2E Purchase Flow", "5. Concurrency (Last Unit)", "6. Failure & Duplicate Retries",
-          "7. Regression Suite", "Real PostgreSQL (Not SQLite!)"
+          "4. End-to-End Flow", "5. Concurrency (Last Unit)", "6. Failure & Duplicate Retries",
+          "7. Regression Suite"
         ]
       },
       {
         id: "m9-c2",
-        tag: "Chapter 18 · Observability",
-        headline: "Trace Every Order & Alert on Real Symptoms",
-        spoken: "Track both business metrics—conversion, payment success, refunds, stockouts—and technical metrics like lock waits, queue age, and webhook latency. Correlate structured logs with request, order, payment attempt, provider reference, and shipment IDs. Alert on real symptoms—like paid orders stuck before fulfilment or negative inventory—backed by clear runbooks.",
+        tag: "Ch 17 · Production-Like Testing",
+        headline: "Test Concurrency on Real PostgreSQL — Not SQLite",
+        spoken: "Explicitly test racing for the final unit or last coupon, double-clicked orders, duplicate webhooks, payment confirming after reservation expiry, and tasks running twice. Run transaction tests on real PostgreSQL or SQL Server—SQLite hides real locking behavior.",
+        visualType: "hazards",
+        items: [
+          { icon: "⚡", title: "Last-Unit & Last-Coupon Race", desc: "Two concurrent checkouts hitting real PostgreSQL locks." },
+          { icon: "🔁", title: "Duplicate Webhook & Celery", desc: "Same callback or worker task delivered multiple times." },
+          { icon: "⏱️", title: "Late Confirmation", desc: "Payment succeeds after reservation TTL expired or tab closed." },
+          { icon: "🗄️", title: "Real DB Engine", desc: "Use PostgreSQL + provider sandboxes, not SQLite mocks." }
+        ]
+      },
+      {
+        id: "m9-c3",
+        tag: "Ch 18 · Metrics & Correlation IDs",
+        headline: "Trace Every Purchase Across API, DB, Worker & Gateway",
+        spoken: "Monitor business metrics—orders, conversion, payment success, refunds, stockouts—alongside technical metrics like lock waits, pool usage, queue age, and webhook latency. Correlate structured logs with request, order, payment attempt, provider reference, and shipment IDs—never logging card data or secrets.",
         visualType: "code",
-        title: "Structured Correlation Log (Safe — Zero Card/Secret Data)",
+        title: "Structured Correlation Log (Zero Card/Secret Data)",
         code: `{
   "event": "payment_captured",
   "request_id": "req_9a8f",   "order_id": "ord_4091",
   "payment_attempt_id": "att_22", "provider_ref": "pm_88102",
-  "task_id": "cel_77b",       "latency_ms": 142
+  "shipment_id": "shp_119",   "task_id": "cel_77b"
 }`
       },
       {
-        id: "m9-c3",
-        tag: "Chapter 19 · Performance & Flash Sales",
-        headline: "Measure First & Scale the Actual Bottleneck",
-        spoken: "Ecommerce traffic spikes violently during flash sales and campaigns. Measure latency percentiles, SQL query plans, and pool saturation first. Fix slow SQL and N-plus-one queries, cache safe reads, throttle checkout attempts, enforce per-customer limits, and never blindly add web workers when the database is already saturated.",
+        id: "m9-c4",
+        tag: "Ch 18 · Alerts & Runbooks",
+        headline: "Alert on Real Business Symptoms With Clear Ownership",
+        spoken: "Alert on symptoms that actually hurt customers: payment success dropping, orders stuck pending payment, paid orders not entering fulfilment, reservations not expiring, growing queue age, negative stock, or settlement drift—each backed by an owner and recovery runbook.",
+        visualType: "pills",
+        items: [
+          "Payment Success Drop", "Stuck Pending Payment", "Paid Not Fulfilled",
+          "Reservations Not Expiring", "Queue Age Spike", "Webhook Failures",
+          "Negative Inventory", "Settlement Mismatch"
+        ]
+      },
+      {
+        id: "m9-c5",
+        tag: "Ch 19 · Performance Optimization",
+        headline: "Measure First — Fix SQL & N+1 Before Scaling Hardware",
+        spoken: "Traffic spikes sharply on paydays, campaigns, and seasonal sales. Measure RPS, p95 and p99 latency, query counts, and pool saturation first. Fix slow SQL using execution plans, eliminate N-plus-one queries, paginate, cache safe reads, and move non-critical work to background jobs.",
         visualType: "pipeline",
         items: [
           { step: "1", label: "Measure", sub: "p95/p99 & EXPLAIN" },
           { step: "2", label: "Fix SQL", sub: "Indexes & N+1" },
-          { step: "3", label: "Cache Reads", sub: "Product Pages" },
-          { step: "4", label: "Backpressure", sub: "Queue & Throttle" },
-          { step: "5", label: "Scale Right", sub: "Fix Bottleneck" }
+          { step: "3", label: "Cache Reads", sub: "Safe Catalog Pages" },
+          { step: "4", label: "Async Jobs", sub: "Offload Slow Work" },
+          { step: "5", label: "Scale Right", sub: "Fix Real Bottleneck" }
         ]
       },
       {
-        id: "m9-c4",
-        tag: "Chapters 20–21 · Admin Ops & Analytics",
-        headline: "Admin Tools Are Product; Define Every Metric",
-        spoken: "Treat admin and support tools as first-class product features tailored for warehouse, support, finance, and merchandising roles. Finally, in analytics, clarify exact definitions—whether 'sales' means ordered, paid, shipped, or settled—and offload heavy reports to replicas or materialized views so they never slow down live checkout.",
+        id: "m9-c6",
+        tag: "Ch 19 · Flash-Sale Engineering",
+        headline: "Apply Backpressure — Never Blindly Add Workers Over a Saturated DB",
+        spoken: "Flash sales hammer inventory and checkout simultaneously. Protect the database with checkout queueing or throttling, atomic reservations, per-customer purchase limits, bot protection, precomputed product pages, and clear out-of-stock UX. Never blindly add app workers onto an already saturated database.",
         visualType: "compare",
         pairs: [
-          { left: "Admin & Ops", right: "Role-Specific Workflows", note: "Stuck-order tools, audited refunds, stock adjustments" },
-          { left: "Analytics", right: "Explicit Metric Definitions", note: "Ordered vs Paid vs Shipped vs Settled + read replicas" }
+          { left: "Adding 50 App Workers", right: "Queueing + Cache + Rate Limits", note: "More workers on a saturated DB multiply connection & lock pile-ups" }
+        ]
+      },
+      {
+        id: "m9-c7",
+        tag: "Ch 20 · Admin, Operations & Support",
+        headline: "Treat the Admin System as a First-Class Product",
+        spoken: "Operations is part of the product, not an afterthought. Design role-specific screens and permissions for warehouse staff, customer support, finance, merchandising, and admins—covering stock adjustments, stuck orders, provider references, partial refunds, shipments, and audit logs.",
+        visualType: "pills",
+        items: [
+          "Warehouse Ops", "Customer Support", "Finance & Refunds",
+          "Merchandising", "Stuck-Order Queue", "Audit History", "Role-Scoped RBAC"
+        ]
+      },
+      {
+        id: "m9-c8",
+        tag: "Ch 21 · Analytics & Reporting",
+        headline: "Define Every Metric Explicitly & Protect Primary SQL",
+        spoken: "Operational queries and analytics behave very differently. State exact metric definitions—whether 'sales' means ordered, paid, shipped, or settled—and run heavy reports on read replicas, materialized views, or a warehouse instead of your primary checkout database.",
+        visualType: "compare",
+        pairs: [
+          { left: "Ambiguous 'Sales'", right: "Ordered vs Paid vs Shipped vs Settled", note: "Every report must state its exact financial definition" },
+          { left: "Heavy BI on Primary DB", right: "Read Replicas / Materialized Views", note: "Keeps live checkout fast while serving analytics" }
         ]
       }
     ],
@@ -872,7 +1208,7 @@ POST   /api/webhooks/payment-provider/# Signature + UNIQUE event_id`
   },
 
   // =========================================================================
-  // MODULE 10 — CHAPTERS 22–30
+  // MODULE 10 — CHAPTERS 22–30 (8 beats)
   // =========================================================================
   {
     id: "module-10",
@@ -883,26 +1219,40 @@ POST   /api/webhooks/payment-provider/# Signature + UNIQUE event_id`
     accent: "#f59e0b",
     audioFile: "interactive-video/audio/module-10.mp3",
     labTitle: "20 Classic Mistakes Spotter, 7-Phase Roadmap & 12 Mental Models",
-    labHint: "Switch between the 20 Mistakes checklist, 7-Phase Practice Roadmap, Pre-Ship Checklist, and flip through the 12 Final Mental Models!",
+    labHint: "Switch between the 20 Mistakes checklist, 7-Phase Practice Roadmap, and flip through the 12 Final Mental Models — plus open the 🎯 Interview (22) tab!",
     cues: [
       {
         id: "m10-c1",
-        tag: "Chapters 22–23 · Ask First, Avoid Pitfalls",
-        headline: "Clarify Business Rules & Dodge the 20 Classic Mistakes",
-        spoken: "Before writing code, ask the product questions: business model, tax rules, discount stacking, split shipments, and return windows. Knowing these prevents building the wrong system efficiently—and helps you avoid the twenty classic ecommerce mistakes, from trusting frontend totals and floats, to forgetting idempotency and premature microservices.",
-        visualType: "hazards",
-        items: [
-          { icon: "🚫", title: "Trusting the Browser", desc: "Totals, discounts, stock, or payment redirects." },
-          { icon: "🚫", title: "Floats & Mutable Prices", desc: "Using binary floats or skipping order price snapshots." },
-          { icon: "🚫", title: "Missing Concurrency Guards", desc: "Unprotected stock updates & single combined status column." },
-          { icon: "🚫", title: "Unreliable Async & Ops", desc: "Dual-write bugs, auto-restocking returns, zero stuck-order tools." }
+        tag: "Ch 22 · Product Decisions First",
+        headline: "Ask the Business Questions Before Writing Code",
+        spoken: "Prevent building the wrong system efficiently by clarifying four areas upfront: business model, commercial rules like tax and stacking, operational rules like split shipments and warehouses, and technical constraints like peak spikes and privacy.",
+        visualType: "table",
+        headers: ["Area", "Must-Ask Questions"],
+        rows: [
+          ["Business Model", "B2C/B2B/marketplace? Physical/digital? Multi-currency? Guest checkout?"],
+          ["Commercial Rules", "Tax-inclusive? Discount stacking? Cancellation, return window, COD, capture timing?"],
+          ["Operational Rules", "How many warehouses? Split orders? Shortage fallback? Refund approvers?"],
+          ["Technical Constraints", "Catalog size, traffic spikes, availability SLA, privacy, existing infra?"]
         ]
       },
       {
         id: "m10-c2",
-        tag: "Chapters 24–25 · Practical Roadmap",
-        headline: "Master Ecommerce in 7 End-to-End Phases",
-        spoken: "Don't try to master everything at once. Build one realistic single-merchant backend across seven phases: domain modelling, catalog and cart, decimal pricing and atomic inventory, idempotent checkout and state machines, sandbox payment webhooks, split fulfilment and returns, and finally production observability and recovery.",
+        tag: "Ch 23 · Common Engineering Mistakes",
+        headline: "Dodge the 20 Classic Ecommerce Pitfalls",
+        spoken: "Avoid the twenty classic mistakes: trusting frontend totals or payment redirects, using floats, skipping snapshots, unprotected stock updates, one combined status column, dual-write bugs, auto-restocking returns, ignoring partial refunds, and premature microservices.",
+        visualType: "hazards",
+        items: [
+          { icon: "🚫", title: "Trusting the Browser", desc: "Totals, discounts, shipping, stock, or payment redirects." },
+          { icon: "🚫", title: "Floats & Mutable History", desc: "Binary floats, no price snapshots, or deleting catalog SKUs." },
+          { icon: "🚫", title: "Missing Locks & Idempotency", desc: "Unprotected stock, duplicate webhooks, single status field." },
+          { icon: "🚫", title: "Broken Ops & Async", desc: "Dual-write loss, auto-restocking returns, zero stuck-order tools." }
+        ]
+      },
+      {
+        id: "m10-c3",
+        tag: "Ch 24 · 7-Phase Learning Roadmap",
+        headline: "Master Ecommerce End-to-End Across 7 Phases",
+        spoken: "Learn ecommerce by building one store across seven focused phases: domain lifecycles, catalog and cart, decimal pricing and atomic inventory, idempotent checkout and state machines, sandbox payments, split fulfilment and returns, and production readiness.",
         visualType: "pipeline",
         items: [
           { step: "P1", label: "Domain", sub: "Lifecycles" },
@@ -915,23 +1265,60 @@ POST   /api/webhooks/payment-provider/# Signature + UNIQUE event_id`
         ]
       },
       {
-        id: "m10-c3",
-        tag: "Chapters 26–29 · Interviews, Onboarding & Checklist",
-        headline: "How Senior Ecommerce Engineers Think",
-        spoken: "In interviews or when joining an existing codebase, resist refactoring on day one. Trace one real order from request to delivery, map every inventory write path, inspect webhook handlers, and ask about the most common production incident. Remember: slightly slower checkout always beats double-charging a customer or overselling stock.",
-        visualType: "table",
-        headers: ["Situation", "Winning Approach"],
-        rows: [
-          ["System Design / Interview", "State the business invariant, failure mode, DB mechanism, and monitoring."],
-          ["Joining Existing Codebase", "Trace 1 success, 1 failed payment, all stock write paths, & stuck-order tools."],
-          ["Before Calling Feature Done", "Verify Business, Data, Integration, Security, Operations & Failure tests."]
+        id: "m10-c4",
+        tag: "Ch 25 · Practice Project Blueprint",
+        headline: "Build a Realistic Single-Merchant Django + PostgreSQL Backend",
+        spoken: "Use Django, DRF, PostgreSQL, Redis, Celery, Docker Compose, and real concurrency tests. Measure success with twelve concrete acceptance criteria—like preventing duplicate orders on retries, never restocking damaged returns, and recovering failed jobs.",
+        visualType: "code",
+        title: "Clean Modular Monolith Project Layout",
+        code: `ecommerce/
+  config/
+  apps/      # accounts, catalog, pricing, inventory, carts,
+             # checkout, orders, payments, shipping, returns, audit
+  shared/    # money, idempotency, integrations, events (outbox)
+  tests/     # unit, API, real-PostgreSQL concurrency & failure tests`
+      },
+      {
+        id: "m10-c5",
+        tag: "Ch 26 · Interview Mastery",
+        headline: "Answer Every Interview Question With a 4-Part Framework",
+        spoken: "When answering any of the twenty-two ecommerce interview questions—open the Interview tab right here to practice all of them—structure every answer in four parts: the business invariant, the failure scenario, the database mechanism, and how you test and monitor it.",
+        visualType: "pipeline",
+        items: [
+          { step: "01", label: "Invariant", sub: "Business Rule" },
+          { step: "02", label: "Failure Mode", sub: "Race / Retry / Crash" },
+          { step: "03", label: "DB Mechanism", sub: "Lock / Unique / Outbox" },
+          { step: "04", label: "Test & Monitor", sub: "Real DB + Alerts" }
         ]
       },
       {
-        id: "m10-c4",
-        tag: "Chapter 30 · Final Mental Models",
-        headline: "12 Timeless Principles to Carry Into Production",
-        spoken: "Carry these mental models into every ecommerce system you build: the cart is an intention while the order is an agreement; the browser is never authoritative; retries are normal and idempotency makes them safe; inventory is a concurrency problem; lifecycles are separate; database constraints protect invariants; and no feature is done until it can be observed, tested under failure, and recovered operationally.",
+        id: "m10-c6",
+        tag: "Ch 27 · Existing Codebase Onboarding",
+        headline: "First Week on an Existing Codebase: Trace Before Refactoring",
+        spoken: "When joining an ecommerce team, never start by rewriting the architecture. Spend week one tracing one successful order, one failed payment, every inventory write path, webhook signatures, Celery retries, and how support staff recover stuck orders.",
+        visualType: "pills",
+        items: [
+          "Draw Browse→Delivery Flow", "Map Sources of Truth", "Trace 1 Success + 1 Failure",
+          "Find All Stock Write Paths", "Read Webhook Handlers", "Inspect Celery Retries",
+          "Check Stuck-Order Recovery", "Ask About Top Incidents"
+        ]
+      },
+      {
+        id: "m10-c7",
+        tag: "Ch 28–29 · Priorities & Pre-Ship Checklist",
+        headline: "Correctness Beats Raw Speed — Check All 6 Gates Before Shipping",
+        spoken: "With an existing backend foundation, prioritize order states, stock concurrency, payment idempotency, pricing, and async recovery. Remember: slightly slower checkout always beats double-charging or overselling. Before shipping any feature, verify Business, Data, Integration, Security, Operations, and Failure Tests.",
+        visualType: "pills",
+        items: [
+          "1. Business Correctness", "2. Data & Snapshot Integrity", "3. Integration Reliability",
+          "4. Security & Ownership", "5. Ops & Manual Recovery", "6. Real-DB Failure Tests"
+        ]
+      },
+      {
+        id: "m10-c8",
+        tag: "Ch 30 · 12 Final Mental Models",
+        headline: "Carry These 12 Principles Into Every Production System",
+        spoken: "Remember these twelve mental models: the cart is intention while the order is an agreement; the browser is never authoritative; redirects, webhooks, and settlements are different evidence; retries need idempotency; inventory is concurrency; lifecycles are separate; snapshot history; enforce invariants in SQL; start modular; and ship only what you can observe, failure-test, and recover.",
         visualType: "pills",
         items: [
           "1. Cart ≠ Order", "2. Never Trust Browser", "3. Redirect ≠ Webhook ≠ Settlement",
@@ -964,7 +1351,7 @@ POST   /api/webhooks/payment-provider/# Signature + UNIQUE event_id`
       }
     ],
     notes: [
-      "Review all 22 interview questions in Ch 26 by framing each answer around: Business Invariant → Failure Scenario → DB Mechanism → Test & Monitor.",
+      "Review all 22 interview questions in the 🎯 Interview (22) tab by framing each answer around: Business Invariant → Failure Scenario → DB Mechanism → Test & Monitor.",
       "Use Ch 29's 6-category reference checklist before marking any ecommerce feature production-ready."
     ]
   }
