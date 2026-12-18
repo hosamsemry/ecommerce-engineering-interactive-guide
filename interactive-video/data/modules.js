@@ -20,7 +20,7 @@ window.COURSE_MODULES = [
     title: "Domains & Business Vocabulary",
     shortTitle: "Domains & Vocab",
     accent: "#38bdf8",
-    audioFile: "audio/module-01.mp3",
+    audioFile: "interactive-video/audio/module-01.mp3",
     labTitle: "Interactive 13-Domain Architecture & Vocabulary Explorer",
     labHint: "Click any domain tile to inspect what it owns, its hardest boundary bug, and core terminology.",
     cues: [
@@ -119,7 +119,7 @@ window.COURSE_MODULES = [
     title: "Product Catalogue & Pricing Engine",
     shortTitle: "Catalog & Pricing",
     accent: "#a78bfa",
-    audioFile: "audio/module-02.mp3",
+    audioFile: "interactive-video/audio/module-02.mp3",
     labTitle: "SKU Matrix, Float-Bug Lab & Price Snapshot Simulator",
     labHint: "Test IEEE-754 float drift vs integer minor units, apply discounts, then change the catalog price to watch the order snapshot stay safe.",
     cues: [
@@ -216,7 +216,7 @@ currency   = models.CharField(max_length=3)  # e.g. "USD", "EGP"
     title: "Inventory & Stock Correctness",
     shortTitle: "Inventory & Locks",
     accent: "#34d399",
-    audioFile: "audio/module-03.mp3",
+    audioFile: "interactive-video/audio/module-03.mp3",
     labTitle: "Live Overselling Race-Condition & Reservation Simulator",
     labHint: "Stock is 1. Trigger two simultaneous buyers in Unsafe Mode vs Safe Locking Mode, watch the movement ledger, and test reservation expiry!",
     cues: [
@@ -304,7 +304,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     title: "Cart, Checkout & Order State Machines",
     shortTitle: "Checkout & Orders",
     accent: "#fbbf24",
-    audioFile: "audio/module-04.mp3",
+    audioFile: "interactive-video/audio/module-04.mp3",
     labTitle: "Interactive 4-Dimension Order State Machine Simulator",
     labHint: "Trigger lifecycle transitions, test an illegal state jump, and watch Order, Payment, Fulfilment, and Return statuses evolve independently!",
     cues: [
@@ -401,7 +401,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     title: "Payments, Webhooks & Idempotency",
     shortTitle: "Payments & Webhooks",
     accent: "#f43f5e",
-    audioFile: "audio/module-05.mp3",
+    audioFile: "interactive-video/audio/module-05.mp3",
     labTitle: "Payment Webhook Chaos & Idempotency Lab",
     labHint: "Fire 5x duplicate webhooks, simulate a closed browser tab, tamper a signature, and toggle the Unique Event ID guard to see the difference!",
     cues: [
@@ -504,7 +504,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     title: "Shipping, Returns, Accounts & Discovery",
     shortTitle: "Shipping & Returns",
     accent: "#2dd4bf",
-    audioFile: "audio/module-06.mp3",
+    audioFile: "interactive-video/audio/module-06.mp3",
     labTitle: "Split-Shipment, Return Inspection & Address Snapshot Lab",
     labHint: "Dispatch split packages, inspect returned goods (Sellable vs Damaged), and edit a saved address to see historical orders stay intact.",
     cues: [
@@ -597,7 +597,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     title: "Architecture, Outbox & Database Design",
     shortTitle: "Architecture & DB",
     accent: "#818cf8",
-    audioFile: "audio/module-07.mp3",
+    audioFile: "interactive-video/audio/module-07.mp3",
     labTitle: "Dual-Write Crash vs Transactional Outbox Simulator",
     labHint: "Click 'Commit & Crash Process' in Dual-Write Mode to see the lost Celery event — then switch to Transactional Outbox and watch it recover!",
     cues: [
@@ -695,7 +695,7 @@ WHERE sku_id = $1 AND warehouse_id = $2 FOR UPDATE;
     title: "API Design & Security Defense",
     shortTitle: "APIs & Security",
     accent: "#fb7185",
-    audioFile: "audio/module-08.mp3",
+    audioFile: "interactive-video/audio/module-08.mp3",
     labTitle: "Interactive Ecommerce API Attack & Defense Console",
     labHint: "Launch 5 real-world ecommerce attacks (Price Tamper, IDOR, Coupon Brute-Force, Inventory Hoarding, Rogue Refund) and inspect how the backend stops them!",
     cues: [
@@ -787,7 +787,7 @@ POST   /api/webhooks/payment-provider/# Signature + UNIQUE event_id`
     title: "Testing, Observability, Scaling & Ops",
     shortTitle: "Testing & Scaling",
     accent: "#38bdf8",
-    audioFile: "audio/module-09.mp3",
+    audioFile: "interactive-video/audio/module-09.mp3",
     labTitle: "Live Flash-Sale Load & Bottleneck Simulator",
     labHint: "Drag traffic from 50 to 5,000 RPS and toggle mitigations (DB Indexes, Read Cache, Checkout Throttle, Alerts) to watch latency and errors stabilize!",
     cues: [
@@ -881,7 +881,7 @@ POST   /api/webhooks/payment-provider/# Signature + UNIQUE event_id`
     title: "Mistakes, Roadmap & Final Mental Models",
     shortTitle: "Mastery & Models",
     accent: "#f59e0b",
-    audioFile: "audio/module-10.mp3",
+    audioFile: "interactive-video/audio/module-10.mp3",
     labTitle: "20 Classic Mistakes Spotter, 7-Phase Roadmap & 12 Mental Models",
     labHint: "Switch between the 20 Mistakes checklist, 7-Phase Practice Roadmap, Pre-Ship Checklist, and flip through the 12 Final Mental Models!",
     cues: [

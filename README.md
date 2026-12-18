@@ -4,15 +4,15 @@ A practical backend & software engineering reference for building reliable ecomm
 
 ## Contents
 
+- [`index.html`](index.html) — Standalone HTML/CSS/JS interactive video player (10 narrated modules, ~13.8 minutes of neural voiceover, **animated SVG diagrams**, **10 hands-on simulators**, **20 quiz checkpoints**, and an interactive **22-question Interview Trainer** with saved progress).
 - [`ecommerce_engineering_complete_guide.md`](ecommerce_engineering_complete_guide.md) — Complete 30-chapter engineering guide featuring **8 Mermaid architecture, sequence, state & ER diagrams** and **22 structured interview model answers** (*Invariant → Failure Mode → DB Mechanism → Test & Monitor*).
-- [`interactive-video/`](interactive-video/index.html) — Standalone HTML/CSS/JS interactive video experience (10 narrated modules, ~13.8 minutes of neural voiceover, **animated SVG diagrams**, **10 hands-on simulators**, **20 quiz checkpoints**, and an interactive **22-question Interview Trainer** with saved progress).
 
 ## Quick Start
 
-Open `interactive-video/index.html` directly in your browser, or run a local static server:
+Open `index.html` directly in your browser, visit GitHub Pages once enabled (`https://hosamsemry.github.io/ecommerce-engineering-interactive-guide/`), or run a local static server from the repo root:
 
 ```bash
-python3 -m http.server 8080 --directory interactive-video
+python3 -m http.server 8080
 ```
 
 Then visit `http://localhost:8080`.
