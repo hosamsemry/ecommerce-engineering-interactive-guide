@@ -93,7 +93,7 @@ const LABS = {
               <span>Quantity: <strong id="m2-qty-lbl">3</strong></span>
               <input type="range" id="m2-qty" min="1" max="10" value="3" />
             </label>
-            <div class="lab-btn-row">
+            <div class="lab-btn-row wrap">
               <button class="lab-btn" id="m2-tax-toggle">Mode: Tax-Exclusive (+14%)</button>
               <button class="lab-btn primary" id="m2-place">Place Order (Snapshot)</button>
             </div>
@@ -186,12 +186,12 @@ const LABS = {
       <div class="lab-grid-2">
         <div class="lab-card">
           <div class="lab-badge">Concurrency Mode</div>
-          <div class="lab-btn-row">
+          <div class="lab-btn-row wrap">
             <button class="lab-btn" id="m3-mode-unsafe">Unsafe (Read → Write)</button>
             <button class="lab-btn" id="m3-mode-safe">Safe (SELECT FOR UPDATE)</button>
           </div>
           <div class="stock-meters" id="m3-meters"></div>
-          <div class="lab-btn-row" style="margin-top:10px">
+          <div class="lab-btn-row wrap" style="margin-top:10px">
             <button class="lab-btn primary" id="m3-race">⚡ Simulate 2 Simultaneous Buyers</button>
             <button class="lab-btn" id="m3-expire">⏱ Expire Reservation</button>
             <button class="lab-btn" id="m3-reset">↺ Reset Stock=1</button>
@@ -424,7 +424,7 @@ const LABS = {
       <div class="lab-grid-2">
         <div class="lab-card">
           <div class="lab-badge">Defense Toggles</div>
-          <div class="lab-btn-row">
+          <div class="lab-btn-row wrap">
             <button class="lab-btn" id="m5-idem">UNIQUE(provider_event_id): ON</button>
             <button class="lab-btn" id="m5-sig">HMAC Signature Check: ON</button>
           </div>
@@ -524,7 +524,7 @@ const LABS = {
           <div class="lab-badge">RMA Warehouse Inspection (Ch 10)</div>
           <div class="stock-meters" id="m6-stock"></div>
           <p class="lab-muted" style="margin:8px 0">Returned Item: <strong>1× Denim Jacket</strong> (Status: <span id="m6-rma" class="mono"></span>)</p>
-          <div class="lab-btn-row">
+          <div class="lab-btn-row wrap">
             <button class="lab-btn active-good" id="m6-sellable">✓ Classify Sellable (+1 Stock)</button>
             <button class="lab-btn danger" id="m6-damaged">⚠ Classify Damaged (Quarantine)</button>
             <button class="lab-btn" id="m6-reset">↺ Reset</button>
@@ -594,12 +594,12 @@ const LABS = {
 
     el.innerHTML = `
       <div class="lab-card">
-        <div class="lab-btn-row" style="justify-content:space-between;align-items:center">
-          <div class="lab-btn-row">
+        <div class="lab-btn-row wrap" style="justify-content:space-between;align-items:center">
+          <div class="lab-btn-row wrap">
             <button class="lab-btn" id="m7-dual">Dual-Write (DB then Celery)</button>
             <button class="lab-btn" id="m7-outbox">Transactional Outbox</button>
           </div>
-          <div class="lab-btn-row">
+          <div class="lab-btn-row wrap">
             <button class="lab-btn danger" id="m7-crash">💥 Commit Order & Crash Process</button>
             <button class="lab-btn primary" id="m7-relay">▶ Run Outbox Relay Worker</button>
           </div>
@@ -875,7 +875,7 @@ const LABS = {
 
     el.innerHTML = `
       <div class="lab-card">
-        <div class="lab-btn-row" style="margin-bottom:10px">
+        <div class="lab-btn-row wrap" style="margin-bottom:10px">
           <button class="lab-btn" data-tab="models">🧠 12 Mental Models</button>
           <button class="lab-btn" data-tab="mistakes">🚫 20 Classic Mistakes</button>
           <button class="lab-btn" data-tab="roadmap">🗺️ 7-Phase Roadmap</button>

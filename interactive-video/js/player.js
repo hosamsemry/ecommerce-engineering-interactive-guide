@@ -91,6 +91,61 @@
   const elShortcutsModal = $("shortcuts-modal");
   const elMixerPopover = $("mixer-popover");
   const elWorkspace = $("workspace");
+  const elPlayerCol = document.querySelector(".player-col");
+  const elSidebar = $("sidebar");
+  const elSidebarBackdrop = $("sidebar-backdrop");
+  const elBtnPlaylistDrawer = $("btn-playlist-drawer");
+  const elBtnCloseSidebar = $("btn-close-sidebar");
+  const elStageModuleTrigger = $("stage-module-trigger");
+  const elDiagramModal = $("diagram-modal");
+  const elDiagramModalTitle = $("diagram-modal-title");
+  const elDiagramModalCap = $("diagram-modal-cap");
+  const elDiagramModalBody = $("diagram-modal-body");
+
+  const isMobileViewport = () => window.matchMedia("(max-width: 820px)").matches;
+  const isTouchDevice = () => window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
+  function openSidebarDrawer() {
+    if (!elSidebar || !isMobileViewport()) return;
+    elSidebar.classList.add("drawer-open");
+    if (elSidebarBackdrop) elSidebarBackdrop.classList.add("open");
+    if (elBtnPlaylistDrawer) elBtnPlaylistDrawer.setAttribute("aria-expanded", "true");
+    document.body.classList.add("drawer-lock");
+    sound.playSfx("click");
+    const activeItem = elChapterList && elChapterList.querySelector(".chapter-item.active");
+    if (activeItem) {
+      setTimeout(() => activeItem.scrollIntoView({ block: "nearest", behavior: "smooth" }), 80);
+    }
+  }
+
+  function closeSidebarDrawer(silent = false) {
+    if (!elSidebar) return;
+    const wasOpen = elSidebar.classList.contains("drawer-open");
+    elSidebar.classList.remove("drawer-open");
+    if (elSidebarBackdrop) elSidebarBackdrop.classList.remove("open");
+    if (elBtnPlaylistDrawer) elBtnPlaylistDrawer.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("drawer-lock");
+    if (wasOpen && !silent) sound.playSfx("click");
+  }
+
+  function openDiagramModal(dg) {
+    if (!elDiagramModal || !dg) return;
+    if (elDiagramModalTitle) elDiagramModalTitle.textContent = dg.title || "Architecture Diagram";
+    if (elDiagramModalCap) elDiagramModalCap.textContent = dg.caption || "";
+    if (elDiagramModalBody) elDiagramModalBody.innerHTML = dg.svg || "";
+    elDiagramModal.classList.remove("hidden");
+    document.body.classList.add("drawer-lock");
+    sound.playSfx("click");
+  }
+
+  function closeDiagramModal() {
+    if (!elDiagramModal) return;
+    elDiagramModal.classList.add("hidden");
+    if (!elSidebar || !elSidebar.classList.contains("drawer-open")) {
+      document.body.classList.remove("drawer-lock");
+    }
+    sound.playSfx("click");
+  }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -256,7 +311,7 @@
               <h4>${cue.leftTitle}</h4>
               <ul>${cue.leftItems.map((x) => `<li>${x}</li>`).join("")}</ul>
             </div>
-            <div class="vis-snap-arrow">🔒 Snapshot →</div>
+            <div class="vis-snap-arrow"><span class="snap-arrow-h">🔒 Snapshot →</span><span class="snap-arrow-v">🔒 Snapshot ↓</span></div>
             <div class="vis-snap-card immutable anim-slide" style="animation-delay:120ms">
               <div class="vis-snap-badge good">IMMUTABLE</div>
               <h4>${cue.rightTitle}</h4>
@@ -303,10 +358,14 @@
           ? `
           <div class="vis-diagram-card anim-pop">
             <div class="vis-diagram-header">
-              <span class="mono accent-text">${dg.title}</span>
-              <span class="vis-diagram-cap">${dg.caption}</span>
+              <div class="vis-diagram-meta">
+                <span class="mono accent-text">${dg.title}</span>
+                <span class="vis-diagram-cap">${dg.caption}</span>
+              </div>
+              <button type="button" class="diagram-zoom-btn" data-diagram-key="${cue.diagramKey}" aria-label="Expand diagram">⤢ Expand</button>
             </div>
             <div class="vis-diagram-svg-wrap">${dg.svg}</div>
+            <div class="diagram-swipe-hint mobile-only-hint">↔ Swipe diagram or tap Expand</div>
           </div>`
           : "";
         break;
@@ -320,7 +379,7 @@
           ${mod.cues
             .map(
               (_, i) =>
-                `<button class="cue-dot ${i === cueIdx ? "active" : i < cueIdx ? "done" : ""}" data-cue="${i}" title="Beat ${i + 1} of ${totalCues}">${i === cueIdx ? '<span class="cue-dot-fill" id="active-cue-fill"></span>' : ""}</button>`
+                `<button class="cue-dot ${i === cueIdx ? "active" : i < cueIdx ? "done" : ""}" data-cue="${i}" title="Beat ${i + 1} of ${totalCues}" aria-label="Jump to beat ${i + 1} of ${totalCues}">${i === cueIdx ? '<span class="cue-dot-fill" id="active-cue-fill"></span>' : ""}</button>`
             )
             .join("")}
         </div>
@@ -328,7 +387,7 @@
       <h2 class="scene-headline anim-fade">${cue.headline}</h2>
       <div class="scene-visual-body">${bodyHtml}</div>
       <div class="scene-cta-bar">
-        <span class="beat-counter">Beat ${cueIdx + 1} / ${totalCues} · Click stage to ${state.playing ? "pause" : "play"}</span>
+        <span class="beat-counter" id="beat-counter-lbl">Beat ${cueIdx + 1} / ${totalCues} · ${isTouchDevice() ? "Tap stage" : "Click stage"} to ${state.playing ? "pause" : "play"}</span>
         <button class="inline-lab-btn" id="btn-open-lab-inline">⚡ Interactive Lab: ${mod.labTitle}</button>
       </div>
     `;
@@ -347,6 +406,13 @@
     if (labInline) {
       labInline.onclick = () => switchMode("lab");
     }
+    elSceneContent.querySelectorAll(".diagram-zoom-btn").forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const dg = diagrams[btn.dataset.diagramKey];
+        if (dg) openDiagramModal(dg);
+      };
+    });
   }
 
   function escapeHtml(s) {
@@ -443,6 +509,50 @@
   }
 
   function renderInterviewPanel() {
+    // Build shell once so mobile search input never loses focus or dismisses virtual keyboard
+    if (!elInterviewOverlay.querySelector("#int-search")) {
+      elInterviewOverlay.innerHTML = `
+        <div class="overlay-header">
+          <div>
+            <div class="cue-tag">Chapter 26 · Senior Backend Interview Trainer</div>
+            <h3>22 Ecommerce Interview Questions &amp; Structured Model Answers</h3>
+            <p class="overlay-hint">Mastered: <strong id="int-mastered-count">${state.masteredInterview.size} / ${interviewBank.length}</strong> · Structured as Invariant → Failure Mode → DB Mechanism → Test &amp; Monitor</p>
+          </div>
+          <div class="overlay-actions">
+            <button class="pill-btn" id="int-back-video">← Back to Video</button>
+          </div>
+        </div>
+        <div class="int-toolbar">
+          <div class="lab-btn-row wrap" id="int-filters">
+            <button class="lab-btn" data-ifilt="all">All (22)</button>
+            <button class="lab-btn" data-ifilt="domain">Domain (1–6)</button>
+            <button class="lab-btn" data-ifilt="backend">Backend &amp; DB (7–15)</button>
+            <button class="lab-btn" data-ifilt="system">System Design (16–22)</button>
+          </div>
+          <input type="search" id="int-search" class="lab-input int-search" placeholder="Search webhook, lock, outbox, flash sale..." value="${escapeHtml(state.interviewSearch)}" />
+        </div>
+        <div class="overlay-body int-list" id="int-list"></div>
+      `;
+
+      elInterviewOverlay.querySelector("#int-back-video").onclick = () => switchMode("video");
+      elInterviewOverlay.querySelectorAll("[data-ifilt]").forEach((b) => {
+        b.onclick = () => {
+          state.interviewFilter = b.dataset.ifilt;
+          sound.playSfx("click");
+          renderInterviewList();
+        };
+      });
+      const searchInp = elInterviewOverlay.querySelector("#int-search");
+      searchInp.oninput = (e) => {
+        state.interviewSearch = e.target.value;
+        renderInterviewList();
+      };
+    }
+
+    renderInterviewList();
+  }
+
+  function renderInterviewList() {
     const qLower = state.interviewSearch.trim().toLowerCase();
     const filtered = interviewBank.filter((item) => {
       const catOk = state.interviewFilter === "all" || item.category === state.interviewFilter;
@@ -454,28 +564,18 @@
       return catOk && txtOk;
     });
 
-    elInterviewOverlay.innerHTML = `
-      <div class="overlay-header">
-        <div>
-          <div class="cue-tag">Chapter 26 · Senior Backend Interview Trainer</div>
-          <h3>22 Ecommerce Interview Questions &amp; Structured Model Answers</h3>
-          <p class="overlay-hint">Mastered: <strong>${state.masteredInterview.size} / ${interviewBank.length}</strong> · Structured as Invariant → Failure Mode → DB Mechanism → Test &amp; Monitor</p>
-        </div>
-        <div class="overlay-actions">
-          <button class="pill-btn" id="int-back-video">← Back to Video</button>
-        </div>
-      </div>
-      <div class="int-toolbar">
-        <div class="lab-btn-row wrap">
-          <button class="lab-btn ${state.interviewFilter === "all" ? "active-good" : ""}" data-ifilt="all">All (22)</button>
-          <button class="lab-btn ${state.interviewFilter === "domain" ? "active-good" : ""}" data-ifilt="domain">Domain (1–6)</button>
-          <button class="lab-btn ${state.interviewFilter === "backend" ? "active-good" : ""}" data-ifilt="backend">Backend &amp; DB (7–15)</button>
-          <button class="lab-btn ${state.interviewFilter === "system" ? "active-good" : ""}" data-ifilt="system">System Design (16–22)</button>
-        </div>
-        <input type="text" id="int-search" class="lab-input int-search" placeholder="Search webhook, lock, outbox, flash sale..." value="${escapeHtml(state.interviewSearch)}" />
-      </div>
-      <div class="overlay-body int-list" id="int-list">
-        ${filtered
+    const countEl = elInterviewOverlay.querySelector("#int-mastered-count");
+    if (countEl) countEl.textContent = `${state.masteredInterview.size} / ${interviewBank.length}`;
+
+    elInterviewOverlay.querySelectorAll("[data-ifilt]").forEach((b) => {
+      b.classList.toggle("active-good", b.dataset.ifilt === state.interviewFilter);
+    });
+
+    const listEl = elInterviewOverlay.querySelector("#int-list");
+    if (!listEl) return;
+
+    listEl.innerHTML = filtered.length
+      ? filtered
           .map((q) => {
             const isOpen = state.openInterviewIds.has(q.id);
             const isMastered = state.masteredInterview.has(q.id);
@@ -511,41 +611,28 @@
                 }
               </div>`;
           })
-          .join("")}
-      </div>
-    `;
+          .join("")
+      : `<div class="lab-card"><p class="lab-muted">No interview questions match "<strong>${escapeHtml(state.interviewSearch)}</strong>".</p></div>`;
 
-    elInterviewOverlay.querySelector("#int-back-video").onclick = () => switchMode("video");
-    elInterviewOverlay.querySelectorAll("[data-ifilt]").forEach((b) => {
-      b.onclick = () => { state.interviewFilter = b.dataset.ifilt; sound.playSfx("click"); renderInterviewPanel(); };
-    });
-    const searchInp = elInterviewOverlay.querySelector("#int-search");
-    searchInp.oninput = (e) => {
-      state.interviewSearch = e.target.value;
-      const pos = e.target.selectionStart;
-      renderInterviewPanel();
-      const refreshed = elInterviewOverlay.querySelector("#int-search");
-      if (refreshed) { refreshed.focus(); refreshed.setSelectionRange(pos, pos); }
-    };
-    elInterviewOverlay.querySelectorAll("[data-toggle]").forEach((hdr) => {
+    listEl.querySelectorAll("[data-toggle]").forEach((hdr) => {
       hdr.onclick = () => {
         const id = Number(hdr.dataset.toggle);
         if (state.openInterviewIds.has(id)) state.openInterviewIds.delete(id);
         else state.openInterviewIds.add(id);
         sound.playSfx("click");
-        renderInterviewPanel();
+        renderInterviewList();
       };
     });
-    elInterviewOverlay.querySelectorAll("[data-master]").forEach((chk) => {
+    listEl.querySelectorAll("[data-master]").forEach((chk) => {
       chk.onchange = () => {
         const id = Number(chk.dataset.master);
         if (chk.checked) { state.masteredInterview.add(id); sound.playSfx("success"); }
         else { state.masteredInterview.delete(id); sound.playSfx("click"); }
         saveProgress();
-        renderInterviewPanel();
+        renderInterviewList();
       };
     });
-    elInterviewOverlay.querySelectorAll("[data-jump-mod]").forEach((btn) => {
+    listEl.querySelectorAll("[data-jump-mod]").forEach((btn) => {
       btn.onclick = () => loadModule(Number(btn.dataset.jumpMod), true);
     });
   }
@@ -600,15 +687,24 @@
     if (mode === "interview") {
       renderInterviewPanel();
     }
+    const overlayActive = mode !== "video";
     elLabOverlay.classList.toggle("hidden", mode !== "lab");
     elQuizOverlay.classList.toggle("hidden", mode !== "quiz");
     elInterviewOverlay.classList.toggle("hidden", mode !== "interview");
     elNotesOverlay.classList.toggle("hidden", mode !== "notes");
     elEndBanner.classList.add("hidden");
+    elStage.classList.toggle("overlay-active", overlayActive);
+    if (elPlayerCol) elPlayerCol.classList.toggle("overlay-active", overlayActive);
 
     document.querySelectorAll(".mode-tab").forEach((b) => {
-      b.classList.toggle("active", b.dataset.mode === mode);
+      const active = b.dataset.mode === mode;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
     });
+
+    if (isMobileViewport()) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     sound.playSfx("click");
   }
 
@@ -636,13 +732,27 @@
       .join("");
 
     elChapterList.querySelectorAll(".chapter-item").forEach((btn) => {
-      btn.onclick = () => loadModule(Number(btn.dataset.idx), true);
+      btn.onclick = () => {
+        closeSidebarDrawer(true);
+        loadModule(Number(btn.dataset.idx), true);
+      };
     });
+
+    if (elBtnPlaylistDrawer) {
+      elBtnPlaylistDrawer.textContent = `☰ ${state.modIdx + 1}/${modules.length}`;
+    }
 
     elProgressSummary.textContent = `${state.completedModules.size} / ${modules.length} Modules`;
     const pct = Math.round((state.completedModules.size / Math.max(1, modules.length)) * 100);
     if (elCoursePct) elCoursePct.textContent = `${pct}%`;
     if (elCourseMeterFill) elCourseMeterFill.style.width = `${pct}%`;
+
+    const drawerProg = $("drawer-course-progress");
+    const drawerPct = $("drawer-course-pct");
+    const drawerFill = $("drawer-course-meter-fill");
+    if (drawerProg) drawerProg.textContent = `${state.completedModules.size} / ${modules.length} Modules Completed`;
+    if (drawerPct) drawerPct.textContent = `${pct}%`;
+    if (drawerFill) drawerFill.style.width = `${pct}%`;
 
     const totalSec = modules.reduce((acc, m) => acc + ((timings[m.id] && timings[m.id].duration) || 0), 0);
     const totalBeats = modules.reduce((acc, m) => acc + m.cues.length, 0);
@@ -788,6 +898,11 @@
   function updatePlayButton() {
     elPlayBtn.textContent = state.playing ? "⏸" : "▶";
     elPlayBtn.title = state.playing ? "Pause (Space)" : "Play (Space)";
+    const beatLbl = $("beat-counter-lbl");
+    const mod = currentMod();
+    if (beatLbl && mod) {
+      beatLbl.textContent = `Beat ${state.cueIdx + 1} / ${mod.cues.length} · ${isTouchDevice() ? "Tap stage" : "Click stage"} to ${state.playing ? "pause" : "play"}`;
+    }
   }
 
   function onTimeUpdate(nowSec) {
@@ -848,7 +963,7 @@
       <div class="end-banner-inner">
         <div class="cue-tag">Module ${mod.index} Complete</div>
         <h3>Ready to Practice ${mod.shortTitle}?</h3>
-        <div class="lab-btn-row" style="justify-content:center;margin-top:12px">
+        <div class="lab-btn-row wrap" style="justify-content:center;margin-top:12px">
           <button class="pill-btn accent" id="end-open-lab">⚡ Launch Interactive Lab</button>
           <button class="pill-btn" id="end-open-quiz">📝 Take 2-Question Quiz</button>
           ${hasNext ? `<button class="pill-btn" id="end-next-mod">Next Module →</button>` : ""}
@@ -942,17 +1057,36 @@
 
   function initAmbientCanvas() {
     if (!elAmbientCanvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = elAmbientCanvas.getContext("2d");
-    const particles = Array.from({ length: 26 }, () => ({
+    const count = isMobileViewport() ? 14 : 26;
+    const particles = Array.from({ length: count }, () => ({
       x: Math.random(),
       y: Math.random(),
       vx: (Math.random() - 0.5) * 0.00045,
       vy: (Math.random() - 0.5) * 0.00045,
       r: 1.2 + Math.random() * 1.8
     }));
+    let cw = 0;
+    let ch = 0;
+    function syncSize() {
+      const nextW = elAmbientCanvas.clientWidth || 800;
+      const nextH = elAmbientCanvas.clientHeight || 450;
+      if (nextW !== cw || nextH !== ch) {
+        cw = elAmbientCanvas.width = nextW;
+        ch = elAmbientCanvas.height = nextH;
+      }
+    }
+    syncSize();
+    window.addEventListener("resize", syncSize, { passive: true });
     function frame() {
-      const w = (elAmbientCanvas.width = elAmbientCanvas.clientWidth || 800);
-      const h = (elAmbientCanvas.height = elAmbientCanvas.clientHeight || 450);
+      if (document.hidden || elStage.classList.contains("overlay-active")) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      syncSize();
+      const w = cw;
+      const h = ch;
       ctx.clearRect(0, 0, w, h);
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#38bdf8";
       const speedMul = state.playing ? 1.5 : 0.45;
@@ -997,31 +1131,110 @@
     };
     elBigPlay.onclick = () => { play(); triggerHud("▶"); };
 
-    // Click empty stage area to toggle play/pause
+    // Click/Tap empty stage area to toggle play/pause
+    let suppressNextStageClick = false;
     elSceneContent.addEventListener("click", (e) => {
-      if (e.target.closest("button, a, pre, input, select, .cue-dot")) return;
+      if (suppressNextStageClick) { suppressNextStageClick = false; return; }
+      if (e.target.closest("button, a, pre, input, select, .cue-dot, .vis-diagram-svg-wrap, .vis-table-wrap")) return;
       if (state.mode !== "video") return;
       if (state.playing) { pause(); triggerHud("⏸"); }
       else { play(); triggerHud("▶"); }
     });
 
+    // Mobile horizontal swipe on stage to navigate visual beats
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeTracking = false;
+    elSceneContent.addEventListener("touchstart", (e) => {
+      if (state.mode !== "video" || e.touches.length !== 1) return;
+      if (e.target.closest(".vis-diagram-svg-wrap, .vis-table-wrap, .vis-code, pre, input, button")) {
+        swipeTracking = false;
+        return;
+      }
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+      swipeTracking = true;
+    }, { passive: true });
+    elSceneContent.addEventListener("touchend", (e) => {
+      if (!swipeTracking || e.changedTouches.length !== 1) return;
+      swipeTracking = false;
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+        suppressNextStageClick = true;
+        if (dx < 0) {
+          stepBeat(1);
+          triggerHud("Beat ⟩");
+        } else {
+          stepBeat(-1);
+          triggerHud("⟨ Beat");
+        }
+      }
+    }, { passive: true });
+
     $("btn-prev").onclick = () => loadModule(Math.max(0, state.modIdx - 1), true);
     $("btn-next").onclick = () => loadModule(Math.min(modules.length - 1, state.modIdx + 1), true);
     $("btn-prev-beat").onclick = () => stepBeat(-1);
     $("btn-next-beat").onclick = () => stepBeat(1);
+    const prevBeatM = $("btn-prev-beat-m");
+    const nextBeatM = $("btn-next-beat-m");
+    if (prevBeatM) prevBeatM.onclick = () => stepBeat(-1);
+    if (nextBeatM) nextBeatM.onclick = () => stepBeat(1);
     $("btn-back10").onclick = () => { seekTo(state.currentTime - 10); sound.playSfx("click"); triggerHud("↺10"); };
     $("btn-fwd10").onclick = () => { seekTo(state.currentTime + 10); sound.playSfx("click"); triggerHud("10↻"); };
 
-    // Timeline seek + hover beat preview tooltip
-    elProgressBar.onclick = (e) => {
-      const rect = elProgressBar.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      seekTo(ratio * state.duration);
-      sound.playSfx("click");
+    // Mobile Playlist Drawer controls
+    if (elBtnPlaylistDrawer) elBtnPlaylistDrawer.onclick = () => {
+      if (elSidebar && elSidebar.classList.contains("drawer-open")) closeSidebarDrawer();
+      else openSidebarDrawer();
     };
-    elProgressBar.addEventListener("mousemove", (e) => {
+    if (elStageModuleTrigger) elStageModuleTrigger.onclick = () => {
+      if (isMobileViewport()) openSidebarDrawer();
+    };
+    if (elBtnCloseSidebar) elBtnCloseSidebar.onclick = () => closeSidebarDrawer();
+    if (elSidebarBackdrop) elSidebarBackdrop.onclick = () => closeSidebarDrawer();
+    const mobileMq = window.matchMedia("(max-width: 820px)");
+    if (mobileMq.addEventListener) {
+      mobileMq.addEventListener("change", (ev) => {
+        if (!ev.matches) closeSidebarDrawer(true);
+      });
+    }
+
+    // Swipe down on drawer handle / header to dismiss mobile playlist sheet
+    if (elSidebar) {
+      let drawerDragY = 0;
+      let drawerDragging = false;
+      elSidebar.addEventListener("touchstart", (e) => {
+        if (!elSidebar.classList.contains("drawer-open")) return;
+        if (e.target.closest(".drawer-handle, .sidebar-header")) {
+          drawerDragY = e.touches[0].clientY;
+          drawerDragging = true;
+        }
+      }, { passive: true });
+      elSidebar.addEventListener("touchend", (e) => {
+        if (!drawerDragging) return;
+        drawerDragging = false;
+        const dy = e.changedTouches[0].clientY - drawerDragY;
+        if (dy > 60) closeSidebarDrawer();
+      }, { passive: true });
+    }
+
+    // Diagram Lightbox Modal controls
+    const closeDiagBtn = $("close-diagram-modal");
+    if (closeDiagBtn) closeDiagBtn.onclick = closeDiagramModal;
+    if (elDiagramModal) {
+      elDiagramModal.onclick = (e) => {
+        if (e.target === elDiagramModal) closeDiagramModal();
+      };
+    }
+
+    // Unified Pointer Events timeline scrubbing (touch drag + mouse drag + hover preview)
+    let isScrubbing = false;
+    function getTimelineRatio(clientX) {
       const rect = elProgressBar.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      return Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    }
+    function updateTimelinePreview(ratio) {
       const hoverSec = ratio * state.duration;
       if (elProgressHoverFill) elProgressHoverFill.style.width = `${ratio * 100}%`;
       if (elTimelineTooltip) {
@@ -1033,13 +1246,48 @@
         }
         elTtTime.textContent = fmtTime(hoverSec);
         elTtTitle.textContent = (mod.cues[hoverCue] && mod.cues[hoverCue].headline) || mod.title;
-        elTimelineTooltip.style.left = `${Math.max(10, Math.min(90, ratio * 100))}%`;
+        elTimelineTooltip.style.left = `${Math.max(14, Math.min(86, ratio * 100))}%`;
         elTimelineTooltip.classList.remove("hidden");
       }
-    });
-    elProgressBar.addEventListener("mouseleave", () => {
+    }
+    function hideTimelinePreview() {
       if (elProgressHoverFill) elProgressHoverFill.style.width = "0%";
       if (elTimelineTooltip) elTimelineTooltip.classList.add("hidden");
+    }
+
+    elProgressBar.addEventListener("pointerdown", (e) => {
+      isScrubbing = true;
+      elProgressBar.classList.add("scrubbing");
+      if (elProgressBar.setPointerCapture) {
+        try { elProgressBar.setPointerCapture(e.pointerId); } catch {}
+      }
+      const ratio = getTimelineRatio(e.clientX);
+      seekTo(ratio * state.duration);
+      updateTimelinePreview(ratio);
+      sound.playSfx("click");
+    });
+    elProgressBar.addEventListener("pointermove", (e) => {
+      const ratio = getTimelineRatio(e.clientX);
+      if (isScrubbing) {
+        seekTo(ratio * state.duration);
+        updateTimelinePreview(ratio);
+      } else if (e.pointerType === "mouse") {
+        updateTimelinePreview(ratio);
+      }
+    });
+    const endScrub = (e) => {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      elProgressBar.classList.remove("scrubbing");
+      if (elProgressBar.releasePointerCapture) {
+        try { elProgressBar.releasePointerCapture(e.pointerId); } catch {}
+      }
+      hideTimelinePreview();
+    };
+    elProgressBar.addEventListener("pointerup", endScrub);
+    elProgressBar.addEventListener("pointercancel", endScrub);
+    elProgressBar.addEventListener("pointerleave", () => {
+      if (!isScrubbing) hideTimelinePreview();
     });
 
     // Audio mixer popover
@@ -1123,9 +1371,19 @@
     // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-      if (e.key === "Escape" && !elShortcutsModal.classList.contains("hidden")) {
-        elShortcutsModal.classList.add("hidden");
-        return;
+      if (e.key === "Escape") {
+        if (elDiagramModal && !elDiagramModal.classList.contains("hidden")) {
+          closeDiagramModal();
+          return;
+        }
+        if (elSidebar && elSidebar.classList.contains("drawer-open")) {
+          closeSidebarDrawer();
+          return;
+        }
+        if (!elShortcutsModal.classList.contains("hidden")) {
+          elShortcutsModal.classList.add("hidden");
+          return;
+        }
       }
       if (e.code === "Space") {
         e.preventDefault();

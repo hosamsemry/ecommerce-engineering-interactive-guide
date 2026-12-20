@@ -15,6 +15,7 @@ class SoundEngine {
 
     this.audio = new Audio();
     this.audio.preload = "auto";
+    this.audio.playsInline = true;
     this.playbackRate = 1.0;
   }
 
