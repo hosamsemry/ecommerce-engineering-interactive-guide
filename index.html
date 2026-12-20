@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050811" />
   <title>Ecommerce Engineering — Interactive Video Guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,8 +40,9 @@
           </div>
         </div>
         <button class="stat-pill accent clickable" id="quiz-score-badge" title="Open module quiz (Q)">Quiz: 0/20</button>
-        <button class="icon-chip" id="btn-theater" title="Theater Mode (T)">⛶ Theater</button>
-        <button class="icon-chip" id="btn-shortcuts" title="Keyboard Shortcuts (?)">?</button>
+        <button class="icon-chip mobile-only-btn" id="btn-playlist-drawer" aria-label="Open course modules" aria-expanded="false">☰ Modules</button>
+        <button class="icon-chip desktop-only-btn" id="btn-theater" title="Theater Mode (T)">⛶ Theater</button>
+        <button class="icon-chip desktop-only-btn" id="btn-shortcuts" title="Keyboard Shortcuts (?)">?</button>
       </div>
     </header>
 
@@ -49,16 +51,19 @@
       <section class="player-col">
         <!-- View Mode Tabs & Active Module Pill -->
         <div class="mode-bar">
-          <div class="mode-tabs" role="tablist">
-            <button class="mode-tab active" data-mode="video" role="tab">🎬 Video</button>
-            <button class="mode-tab" data-mode="lab" role="tab">⚡ Interactive Lab</button>
-            <button class="mode-tab" data-mode="quiz" role="tab">📝 Quiz</button>
-            <button class="mode-tab" data-mode="interview" role="tab">🎯 Interview <span class="tab-count">22</span></button>
-            <button class="mode-tab" data-mode="notes" role="tab">📖 Transcript</button>
+          <div class="mode-tabs" role="tablist" aria-label="View modes">
+            <button class="mode-tab active" data-mode="video" role="tab" aria-selected="true"><span class="tab-icon" aria-hidden="true">🎬</span><span class="tab-label">Video</span></button>
+            <button class="mode-tab" data-mode="lab" role="tab" aria-selected="false"><span class="tab-icon" aria-hidden="true">⚡</span><span class="tab-label tab-label-full">Interactive Lab</span><span class="tab-label tab-label-short">Lab</span></button>
+            <button class="mode-tab" data-mode="quiz" role="tab" aria-selected="false"><span class="tab-icon" aria-hidden="true">📝</span><span class="tab-label">Quiz</span></button>
+            <button class="mode-tab" data-mode="interview" role="tab" aria-selected="false"><span class="tab-icon" aria-hidden="true">🎯</span><span class="tab-label">Interview</span><span class="tab-count">22</span></button>
+            <button class="mode-tab" data-mode="notes" role="tab" aria-selected="false"><span class="tab-icon" aria-hidden="true">📖</span><span class="tab-label tab-label-full">Transcript</span><span class="tab-label tab-label-short">Notes</span></button>
           </div>
           <div class="stage-meta">
             <canvas id="waveform-canvas" width="96" height="24" title="Voiceover Audio Level"></canvas>
-            <span class="stage-module-tag" id="stage-module-tag">Module 1 of 10</span>
+            <button type="button" class="stage-module-trigger" id="stage-module-trigger" title="Switch module">
+              <span class="stage-module-tag" id="stage-module-tag">Module 1 of 10</span>
+              <span class="stage-module-chev" aria-hidden="true">▾</span>
+            </button>
             <span class="stage-module-title" id="stage-module-title">Domains &amp; Business Vocabulary</span>
           </div>
         </div>
@@ -88,7 +93,7 @@
                 </div>
               </div>
               <div class="big-play-title" id="big-play-title">Start Module 1: Domains &amp; Business Vocabulary</div>
-              <div class="big-play-caption">Neural voiceover + Web Audio SFX · Click anywhere or press Space</div>
+              <div class="big-play-caption">Neural voiceover + Web Audio SFX · Tap anywhere or press Space</div>
             </div>
           </div>
 
@@ -117,21 +122,23 @@
           </div>
 
           <div class="controls-row">
-            <div class="ctrl-group">
-              <button class="ctrl-btn" id="btn-prev" title="Previous Module (Shift+P)">⏮</button>
-              <button class="ctrl-btn" id="btn-prev-beat" title="Previous Beat ([)">⟨ Beat</button>
-              <button class="ctrl-btn" id="btn-back10" title="Back 10s (←)">-10s</button>
-              <button class="ctrl-btn primary" id="btn-play" title="Play / Pause (Space)">▶</button>
-              <button class="ctrl-btn" id="btn-fwd10" title="Forward 10s (→)">+10s</button>
-              <button class="ctrl-btn" id="btn-next-beat" title="Next Beat (])">Beat ⟩</button>
-              <button class="ctrl-btn" id="btn-next" title="Next Module (Shift+N)">⏭</button>
+            <div class="ctrl-group ctrl-transport">
+              <button class="ctrl-btn" id="btn-prev" title="Previous Module (Shift+P)" aria-label="Previous Module">⏮</button>
+              <button class="ctrl-btn ctrl-beat-btn" id="btn-prev-beat" title="Previous Beat ([)" aria-label="Previous Beat">⟨ Beat</button>
+              <button class="ctrl-btn" id="btn-back10" title="Back 10s (←)" aria-label="Back 10 seconds">-10s</button>
+              <button class="ctrl-btn primary" id="btn-play" title="Play / Pause (Space)" aria-label="Play or Pause">▶</button>
+              <button class="ctrl-btn" id="btn-fwd10" title="Forward 10s (→)" aria-label="Forward 10 seconds">+10s</button>
+              <button class="ctrl-btn ctrl-beat-btn" id="btn-next-beat" title="Next Beat (])" aria-label="Next Beat">Beat ⟩</button>
+              <button class="ctrl-btn" id="btn-next" title="Next Module (Shift+N)" aria-label="Next Module">⏭</button>
               <span class="time-label" id="time-label">0:00 / 0:00</span>
             </div>
 
-            <div class="ctrl-group">
+            <div class="ctrl-group ctrl-utility">
+              <button class="ctrl-btn mobile-beat-btn" id="btn-prev-beat-m" title="Previous Beat" aria-label="Previous Beat">⟨ Beat</button>
+              <button class="ctrl-btn mobile-beat-btn" id="btn-next-beat-m" title="Next Beat" aria-label="Next Beat">Beat ⟩</button>
               <!-- Compact Audio Mixer Popover -->
               <div class="mixer-anchor">
-                <button class="ctrl-btn" id="btn-mixer" title="Audio Mixer">🎚️ Audio</button>
+                <button class="ctrl-btn" id="btn-mixer" title="Audio Mixer" aria-label="Audio Mixer">🎚️ <span class="ctrl-txt">Audio</span></button>
                 <div class="mixer-popover hidden" id="mixer-popover">
                   <div class="mixer-pop-title">Studio Sound Mixer</div>
                   <label class="mixer-slider-row">
@@ -144,33 +151,49 @@
                   </label>
                   <div class="mixer-pop-actions">
                     <button class="ctrl-btn" id="btn-ambient" style="flex:1">🎵 Ambient Pad: OFF</button>
-                    <button class="ctrl-btn" id="btn-mute" title="Mute All (M)">🔊</button>
+                    <button class="ctrl-btn" id="btn-mute" title="Mute All (M)" aria-label="Mute All">🔊</button>
                   </div>
                 </div>
               </div>
 
-              <select class="ctrl-select" id="speed-select" title="Playback Speed">
+              <select class="ctrl-select" id="speed-select" title="Playback Speed" aria-label="Playback Speed">
                 <option value="0.75">0.75×</option>
                 <option value="1" selected>1.0×</option>
                 <option value="1.25">1.25×</option>
                 <option value="1.5">1.5×</option>
                 <option value="2">2.0×</option>
               </select>
-              <button class="ctrl-btn active" id="btn-captions" title="Toggle Subtitles (C)">CC</button>
-              <button class="ctrl-btn" id="btn-fullscreen" title="Fullscreen (F)">⛶</button>
+              <button class="ctrl-btn active" id="btn-captions" title="Toggle Subtitles (C)" aria-label="Toggle Captions">CC</button>
+              <button class="ctrl-btn" id="btn-fullscreen" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Module Playlist Sidebar -->
-      <aside class="sidebar" id="sidebar">
+      <!-- Mobile Playlist Backdrop -->
+      <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- Module Playlist Sidebar (Drawer on Mobile) -->
+      <aside class="sidebar" id="sidebar" aria-label="Course Playlist">
+        <div class="drawer-handle" aria-hidden="true"><span></span></div>
         <div class="sidebar-header">
           <div>
             <h2>Course Playlist</h2>
             <div class="sidebar-sub" id="sidebar-total-dur">10 Modules · 74 Beats</div>
           </div>
-          <span class="mono small accent-text">Ch 1–30</span>
+          <div class="sidebar-header-right">
+            <span class="mono small accent-text">Ch 1–30</span>
+            <button type="button" class="ctrl-btn mobile-only-btn" id="btn-close-sidebar" aria-label="Close playlist">✕</button>
+          </div>
+        </div>
+        <div class="drawer-progress mobile-only-block">
+          <div class="course-meter-top">
+            <span id="drawer-course-progress">0 / 10 Modules Completed</span>
+            <span class="accent-text mono" id="drawer-course-pct">0%</span>
+          </div>
+          <div class="course-meter-track">
+            <div class="course-meter-fill" id="drawer-course-meter-fill"></div>
+          </div>
         </div>
         <div class="chapter-list" id="chapter-list"></div>
       </aside>
@@ -179,6 +202,21 @@
 
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast"></div>
+
+  <!-- Diagram Zoom Lightbox Modal (for inspecting architecture SVGs on mobile) -->
+  <div class="modal-backdrop hidden" id="diagram-modal" role="dialog" aria-modal="true" aria-label="Expanded Diagram">
+    <div class="modal-card diagram-modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="diagram-modal-title">Diagram</h3>
+          <p class="overlay-hint" id="diagram-modal-cap"></p>
+        </div>
+        <button class="ctrl-btn" id="close-diagram-modal" aria-label="Close diagram">✕</button>
+      </div>
+      <div class="diagram-modal-body" id="diagram-modal-body"></div>
+      <div class="diagram-swipe-hint">↔ Pan horizontally to inspect full diagram</div>
+    </div>
+  </div>
 
   <!-- Keyboard Shortcuts Modal -->
   <div class="modal-backdrop hidden" id="shortcuts-modal">
