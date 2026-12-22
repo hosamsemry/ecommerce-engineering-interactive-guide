@@ -186,8 +186,24 @@
     );
   }
 
+  function mapSemanticColor(hex) {
+    const map = {
+      "#38bdf8": "var(--slate-blue)",
+      "#34d399": "var(--good)",
+      "#fbbf24": "var(--warn)",
+      "#f472b6": "var(--plum)",
+      "#818cf8": "var(--accent)",
+      "#a78bfa": "var(--plum)",
+      "#f43f5e": "var(--danger)",
+      "#fb7185": "var(--danger)",
+      "#2dd4bf": "var(--good)",
+      "#f59e0b": "var(--warn)"
+    };
+    return map[(hex || "").toLowerCase()] || "var(--accent)";
+  }
+
   // -------------------------------------------------------------------------
-  // Visual Cue Renderer (Motion Graphics Stage)
+  // Visual Cue Renderer (Presentation Stage)
   // -------------------------------------------------------------------------
   function renderVisualCue(mod, cue, cueIdx) {
     const totalCues = mod.cues.length;
@@ -200,7 +216,7 @@
             ${cue.items
               .map(
                 (it, i) => `
-              <div class="vis-pipe-step anim-pop" style="animation-delay:${i * 75}ms">
+              <div class="vis-pipe-step anim-pop" style="animation-delay:${i * 55}ms">
                 <div class="vis-step-num">${it.step}</div>
                 <div class="vis-step-lbl">${it.label}</div>
                 <div class="vis-step-sub">${it.sub}</div>
@@ -216,8 +232,8 @@
             ${cue.items
               .map(
                 (it, i) => `
-              <div class="vis-hazard-card anim-slide" style="animation-delay:${i * 90}ms">
-                <div class="vis-icon">${it.icon}</div>
+              <div class="vis-hazard-card anim-slide" style="animation-delay:${i * 65}ms">
+                <div class="vis-icon">${String(i + 1).padStart(2, "0")}</div>
                 <div>
                   <div class="vis-card-title">${it.title}</div>
                   <div class="vis-card-desc">${it.desc}</div>
@@ -234,7 +250,7 @@
             ${cue.items
               .map(
                 (txt, i) =>
-                  `<div class="vis-pill anim-pop" style="animation-delay:${i * 45}ms">${txt}</div>`
+                  `<div class="vis-pill anim-pop" style="animation-delay:${i * 35}ms">${txt}</div>`
               )
               .join("")}
           </div>`;
@@ -246,7 +262,7 @@
             ${cue.pairs
               .map(
                 (p, i) => `
-              <div class="vis-compare-row anim-slide" style="animation-delay:${i * 95}ms">
+              <div class="vis-compare-row anim-slide" style="animation-delay:${i * 70}ms">
                 <div class="vis-cmp-left">${p.left}</div>
                 <div class="vis-cmp-vs">≠</div>
                 <div class="vis-cmp-right">${p.right}</div>
@@ -266,7 +282,7 @@
                 ${cue.rows
                   .map(
                     (r, i) =>
-                      `<tr class="anim-fade" style="animation-delay:${i * 90}ms">${r
+                      `<tr class="anim-fade" style="animation-delay:${i * 65}ms">${r
                         .map((cell, ci) => `<td class="${ci === 0 ? "mono accent-text" : ""}">${cell}</td>`)
                         .join("")}</tr>`
                   )
@@ -282,7 +298,7 @@
             ${cue.lines
               .map(
                 (ln, i) => `
-              <div class="vis-formula-row ${ln.highlight ? "highlight" : ""} anim-slide" style="animation-delay:${i * 85}ms">
+              <div class="vis-formula-row ${ln.highlight ? "highlight" : ""} anim-slide" style="animation-delay:${i * 65}ms">
                 <span class="vis-op">${ln.op}</span>
                 <strong class="vis-flbl">${ln.label}</strong>
                 <span class="vis-fdet">${ln.detail}</span>
@@ -296,7 +312,6 @@
         bodyHtml = `
           <div class="vis-code-card anim-pop">
             <div class="vis-code-header">
-              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
               <span class="vis-code-title">${cue.title}</span>
             </div>
             <pre class="vis-code"><code>${escapeHtml(cue.code)}</code></pre>
@@ -311,8 +326,8 @@
               <h4>${cue.leftTitle}</h4>
               <ul>${cue.leftItems.map((x) => `<li>${x}</li>`).join("")}</ul>
             </div>
-            <div class="vis-snap-arrow"><span class="snap-arrow-h">🔒 Snapshot →</span><span class="snap-arrow-v">🔒 Snapshot ↓</span></div>
-            <div class="vis-snap-card immutable anim-slide" style="animation-delay:120ms">
+            <div class="vis-snap-arrow"><span class="snap-arrow-h">Snapshot →</span><span class="snap-arrow-v">Snapshot ↓</span></div>
+            <div class="vis-snap-card immutable anim-slide" style="animation-delay:90ms">
               <div class="vis-snap-badge good">IMMUTABLE</div>
               <h4>${cue.rightTitle}</h4>
               <ul>${cue.rightItems.map((x) => `<li>${x}</li>`).join("")}</ul>
@@ -326,8 +341,8 @@
             ${cue.dimensions
               .map(
                 (d, i) => `
-              <div class="vis-dim-row anim-slide" style="animation-delay:${i * 90}ms">
-                <div class="vis-dim-name" style="border-left:3px solid ${d.color}">${d.name}</div>
+              <div class="vis-dim-row anim-slide" style="animation-delay:${i * 65}ms">
+                <div class="vis-dim-name" style="border-left:3px solid ${mapSemanticColor(d.color)}">${d.name}</div>
                 <div class="vis-dim-states">
                   ${d.states.map((s) => `<span class="vis-state-tag">${s}</span>`).join("")}
                 </div>
@@ -343,8 +358,8 @@
             ${cue.layers
               .map(
                 (ly, i) => `
-              <div class="vis-layer anim-slide" style="animation-delay:${i * 95}ms;border-left:4px solid ${ly.color}">
-                <strong style="color:${ly.color}">${ly.name}</strong>
+              <div class="vis-layer anim-slide" style="animation-delay:${i * 70}ms;border-left:3px solid ${mapSemanticColor(ly.color)}">
+                <strong style="color:${mapSemanticColor(ly.color)}">${ly.name}</strong>
                 <span>${ly.desc}</span>
               </div>`
               )
@@ -362,10 +377,10 @@
                 <span class="mono accent-text">${dg.title}</span>
                 <span class="vis-diagram-cap">${dg.caption}</span>
               </div>
-              <button type="button" class="diagram-zoom-btn" data-diagram-key="${cue.diagramKey}" aria-label="Expand diagram">⤢ Expand</button>
+              <button type="button" class="diagram-zoom-btn" data-diagram-key="${cue.diagramKey}" aria-label="Expand diagram">Expand</button>
             </div>
             <div class="vis-diagram-svg-wrap">${dg.svg}</div>
-            <div class="diagram-swipe-hint mobile-only-hint">↔ Swipe diagram or tap Expand</div>
+            <div class="diagram-swipe-hint mobile-only-hint">Swipe diagram or tap Expand</div>
           </div>`
           : "";
         break;
@@ -388,7 +403,7 @@
       <div class="scene-visual-body">${bodyHtml}</div>
       <div class="scene-cta-bar">
         <span class="beat-counter" id="beat-counter-lbl">Beat ${cueIdx + 1} / ${totalCues} · ${isTouchDevice() ? "Tap stage" : "Click stage"} to ${state.playing ? "pause" : "play"}</span>
-        <button class="inline-lab-btn" id="btn-open-lab-inline">⚡ Interactive Lab: ${mod.labTitle}</button>
+        <button class="inline-lab-btn" id="btn-open-lab-inline">Open Lab: ${mod.labTitle} →</button>
       </div>
     `;
 
@@ -426,12 +441,12 @@
     elLabOverlay.innerHTML = `
       <div class="overlay-header">
         <div>
-          <div class="cue-tag">Interactive Sandbox · Module ${mod.index} (${mod.chapters})</div>
+          <div class="cue-tag">Interactive Lab · Module ${mod.index} (${mod.chapters})</div>
           <h3>${mod.labTitle}</h3>
           <p class="overlay-hint">${mod.labHint}</p>
         </div>
         <div class="overlay-actions">
-          <button class="pill-btn" id="lab-back-video">▶ Resume Video</button>
+          <button class="pill-btn" id="lab-back-video">← Back to Walkthrough</button>
           <button class="pill-btn accent" id="lab-go-quiz">Take Quiz →</button>
         </div>
       </div>
@@ -450,7 +465,7 @@
           <h3>${mod.title} — Checkpoint Quiz</h3>
         </div>
         <div class="overlay-actions">
-          <button class="pill-btn" id="quiz-back-video">← Back to Video</button>
+          <button class="pill-btn" id="quiz-back-video">← Back to Walkthrough</button>
           ${state.modIdx < modules.length - 1 ? `<button class="pill-btn accent" id="quiz-next-mod">Next Module →</button>` : ""}
         </div>
       </div>
@@ -479,9 +494,9 @@
             </div>
             ${
               answered
-                ? `<div class="quiz-exp ${picked === q.correct ? "good" : "warn"}">${
-                    picked === q.correct ? "✅ Correct! " : "💡 Review: "
-                  }${q.explanation}</div>`
+                ? `<div class="quiz-exp ${picked === q.correct ? "good" : "warn"}"><strong>${
+                    picked === q.correct ? "Correct: " : "Review: "
+                  }</strong>${q.explanation}</div>`
                 : ""
             }
           </div>`;
@@ -514,12 +529,12 @@
       elInterviewOverlay.innerHTML = `
         <div class="overlay-header">
           <div>
-            <div class="cue-tag">Chapter 26 · Senior Backend Interview Trainer</div>
-            <h3>22 Ecommerce Interview Questions &amp; Structured Model Answers</h3>
-            <p class="overlay-hint">Mastered: <strong id="int-mastered-count">${state.masteredInterview.size} / ${interviewBank.length}</strong> · Structured as Invariant → Failure Mode → DB Mechanism → Test &amp; Monitor</p>
+            <div class="cue-tag">Chapter 26 · Backend Interview Reference</div>
+            <h3>22 Ecommerce Interview Questions &amp; Model Answers</h3>
+            <p class="overlay-hint">Mastered: <strong id="int-mastered-count">${state.masteredInterview.size} / ${interviewBank.length}</strong> · Invariant → Failure Mode → DB Mechanism → Test &amp; Monitor</p>
           </div>
           <div class="overlay-actions">
-            <button class="pill-btn" id="int-back-video">← Back to Video</button>
+            <button class="pill-btn" id="int-back-video">← Back to Walkthrough</button>
           </div>
         </div>
         <div class="int-toolbar">
@@ -605,7 +620,7 @@
                     <div class="int-box good"><span>How to Test &amp; Monitor</span><p>${q.testMonitor}</p></div>
                   </div>
                   <div class="int-card-foot">
-                    ${mod ? `<button class="lab-btn" data-jump-mod="${q.moduleIdx}">▶ Watch Module ${mod.index}: ${mod.shortTitle}</button>` : ""}
+                    ${mod ? `<button class="lab-btn" data-jump-mod="${q.moduleIdx}">Watch Module ${mod.index}: ${mod.shortTitle} →</button>` : ""}
                   </div>`
                     : ""
                 }
@@ -719,7 +734,7 @@
         const done = state.completedModules.has(m.id);
         return `
           <button class="chapter-item ${i === state.modIdx ? "active" : ""} ${done ? "completed" : ""}" data-idx="${i}">
-            <div class="chapter-num" style="border-color:${m.accent};color:${m.accent}">${done ? "✓" : String(m.index).padStart(2, "0")}</div>
+            <div class="chapter-num">${done ? "✓" : String(m.index).padStart(2, "0")}</div>
             <div class="chapter-meta">
               <div class="chapter-top">
                 <span class="chapter-ch">${m.chapters}</span>
@@ -739,7 +754,7 @@
     });
 
     if (elBtnPlaylistDrawer) {
-      elBtnPlaylistDrawer.textContent = `☰ ${state.modIdx + 1}/${modules.length}`;
+      elBtnPlaylistDrawer.textContent = `Modules (${state.modIdx + 1}/${modules.length})`;
     }
 
     elProgressSummary.textContent = `${state.completedModules.size} / ${modules.length} Modules`;
@@ -791,7 +806,6 @@
     const t = currentTiming();
     state.duration = t.duration || 35;
 
-    document.documentElement.style.setProperty("--accent", mod.accent);
     elModuleTag.textContent = `Module ${mod.index} of ${modules.length} · ${mod.chapters}`;
     elModuleTitle.textContent = mod.title;
     if (elBigPlayTitle) elBigPlayTitle.textContent = `Module ${mod.index}: ${mod.title}`;
@@ -895,8 +909,11 @@
     onTimeUpdate(clamped);
   }
 
+  const PLAY_SVG = '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+  const PAUSE_SVG = '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>';
+
   function updatePlayButton() {
-    elPlayBtn.textContent = state.playing ? "⏸" : "▶";
+    elPlayBtn.innerHTML = state.playing ? PAUSE_SVG : PLAY_SVG;
     elPlayBtn.title = state.playing ? "Pause (Space)" : "Play (Space)";
     const beatLbl = $("beat-counter-lbl");
     const mod = currentMod();
@@ -962,14 +979,14 @@
     elEndBanner.innerHTML = `
       <div class="end-banner-inner">
         <div class="cue-tag">Module ${mod.index} Complete</div>
-        <h3>Ready to Practice ${mod.shortTitle}?</h3>
-        <div class="lab-btn-row wrap" style="justify-content:center;margin-top:12px">
-          <button class="pill-btn accent" id="end-open-lab">⚡ Launch Interactive Lab</button>
-          <button class="pill-btn" id="end-open-quiz">📝 Take 2-Question Quiz</button>
+        <h3>Practice ${mod.shortTitle}</h3>
+        <div class="lab-btn-row wrap" style="justify-content:center;margin-top:14px">
+          <button class="pill-btn accent" id="end-open-lab">Open Interactive Lab</button>
+          <button class="pill-btn" id="end-open-quiz">Take Checkpoint Quiz</button>
           ${hasNext ? `<button class="pill-btn" id="end-next-mod">Next Module →</button>` : ""}
-          <button class="pill-btn" id="end-replay">↺ Replay</button>
+          <button class="pill-btn" id="end-replay">Replay</button>
         </div>
-        ${hasNext && state.autoAdvance ? `<div class="end-countdown" id="end-cd">Auto-advancing to Module ${mod.index + 1} in 8s (click any action to stay)...</div>` : ""}
+        ${hasNext && state.autoAdvance ? `<div class="end-countdown" id="end-cd">Continuing to Module ${mod.index + 1} in 8s (click any option to stay)</div>` : ""}
       </div>
     `;
     elEndBanner.classList.remove("hidden");
@@ -988,7 +1005,7 @@
           if (secs <= 0) {
             loadModule(state.modIdx + 1, true);
           } else {
-            cd.textContent = `Auto-advancing to Module ${mod.index + 1} in ${secs}s (click any action to stay)...`;
+            cd.textContent = `Continuing to Module ${mod.index + 1} in ${secs}s (click any option to stay)`;
             state.autoAdvanceTimer = setTimeout(step, 1000);
           }
         };
@@ -1014,30 +1031,34 @@
     state.usingVirtualClock = true;
   });
 
-  // Live Studio Audio Waveform Visualizer (Canvas)
+  // Subtle Audio Level Indicator
   function drawWaveform() {
+    if (!elWaveCanvas) return;
     const ctx = elWaveCanvas.getContext("2d");
     const w = elWaveCanvas.width;
     const h = elWaveCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    const bars = 26;
-    const gap = 3;
+    const bars = 16;
+    const gap = 2.5;
     const barW = (w - gap * (bars - 1)) / bars;
-    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#38bdf8";
+    const cs = getComputedStyle(document.documentElement);
+    const barColor = state.playing
+      ? (cs.getPropertyValue("--accent").trim() || "#b44b27")
+      : (cs.getPropertyValue("--border-strong").trim() || "#cdc6b9");
 
-    if (state.playing) state.waveformPhase += 0.16;
+    if (state.playing) state.waveformPhase += 0.14;
 
     for (let i = 0; i < bars; i++) {
       const env = Math.sin((i / (bars - 1)) * Math.PI);
       const amp = state.playing
-        ? (0.22 + 0.78 * Math.abs(Math.sin(state.waveformPhase + i * 0.55) * Math.cos(state.waveformPhase * 0.43 + i * 0.2))) * env
-        : 0.1 * env;
-      const bh = Math.max(3, amp * h);
-      ctx.fillStyle = accent;
-      ctx.globalAlpha = state.playing ? 0.85 : 0.25;
+        ? (0.2 + 0.72 * Math.abs(Math.sin(state.waveformPhase + i * 0.52) * Math.cos(state.waveformPhase * 0.41 + i * 0.2))) * env
+        : 0.14 * env;
+      const bh = Math.max(2.5, amp * h);
+      ctx.fillStyle = barColor;
+      ctx.globalAlpha = state.playing ? 0.78 : 0.65;
       ctx.beginPath();
-      ctx.roundRect(i * (barW + gap), (h - bh) / 2, barW, bh, 2);
+      ctx.roundRect(i * (barW + gap), (h - bh) / 2, barW, bh, 1.5);
       ctx.fill();
     }
     requestAnimationFrame(drawWaveform);
@@ -1323,16 +1344,41 @@
       const next = !sound.ambientEnabled;
       sound.toggleAmbient(next);
       e.currentTarget.classList.toggle("active", next);
-      e.currentTarget.textContent = next ? "🎵 Ambient Pad: ON" : "🎵 Ambient Pad: OFF";
+      e.currentTarget.textContent = next ? "Ambient Tone: On" : "Ambient Tone: Off";
       sound.playSfx("click");
-      showToast(next ? "Ambient studio pad ON" : "Ambient studio pad OFF");
+      showToast(next ? "Ambient tone on" : "Ambient tone off");
     };
 
     $("btn-mute").onclick = (e) => {
       sound.setMuted(!sound.muted);
-      e.currentTarget.textContent = sound.muted ? "🔇" : "🔊";
+      e.currentTarget.textContent = sound.muted ? "Unmute" : "Mute";
+      e.currentTarget.classList.toggle("active", sound.muted);
       showToast(sound.muted ? "Audio muted" : "Audio unmuted");
     };
+
+    // Light / Dark theme toggle
+    const syncThemeUI = () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const moon = $("theme-icon-moon");
+      const sun = $("theme-icon-sun");
+      if (moon) moon.classList.toggle("hidden", dark);
+      if (sun) sun.classList.toggle("hidden", !dark);
+      const meta = $("theme-color-meta");
+      if (meta) meta.setAttribute("content", dark ? "#141311" : "#f6f4ef");
+    };
+    syncThemeUI();
+    const themeBtn = $("btn-theme");
+    if (themeBtn) {
+      themeBtn.onclick = () => {
+        const nextDark = document.documentElement.getAttribute("data-theme") !== "dark";
+        if (nextDark) document.documentElement.setAttribute("data-theme", "dark");
+        else document.documentElement.removeAttribute("data-theme");
+        try { localStorage.setItem("ecom_guide_theme", nextDark ? "dark" : "light"); } catch {}
+        syncThemeUI();
+        sound.playSfx("click");
+        showToast(nextDark ? "Dark theme" : "Light theme");
+      };
+    }
 
     $("voice-vol").oninput = (e) => sound.setVoiceVolume(Number(e.target.value));
     $("sfx-vol").oninput = (e) => sound.setSfxVolume(Number(e.target.value));
@@ -1341,7 +1387,7 @@
       const on = elWorkspace.classList.toggle("theater");
       e.currentTarget.classList.toggle("active", on);
       sound.playSfx("click");
-      showToast(on ? "Theater mode ON" : "Theater mode OFF");
+      showToast(on ? "Wide view on" : "Wide view off");
     };
 
     $("quiz-score-badge").onclick = () => switchMode(state.mode === "quiz" ? "video" : "quiz");
@@ -1411,5 +1457,4 @@
   updateQuizScore();
   loadModule(0, false);
   drawWaveform();
-  initAmbientCanvas();
 })();

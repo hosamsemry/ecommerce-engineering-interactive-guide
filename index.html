@@ -3,21 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050811" />
-  <title>Ecommerce Engineering — Interactive Video Guide</title>
+  <meta name="theme-color" content="#f6f4ef" id="theme-color-meta" />
+  <meta name="description" content="An interactive engineering guide to ecommerce architecture, transactions, payments, inventory locking, and system design." />
+  <title>Ecommerce Engineering — Interactive Guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="interactive-video/styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ecom_guide_theme");
+        if (t === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div class="app-shell" id="app-shell">
-    <!-- Top Studio Header -->
+    <!-- Top Editorial Header -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
         </div>
         <div>
@@ -25,7 +37,7 @@
             <h1>Ecommerce Engineering</h1>
             <span class="version-pill">30 Chapters · 74 Beats</span>
           </div>
-          <p>Interactive Video Guide · Neural Voiceover · 10 Simulators · 22 Interview Q&amp;As</p>
+          <p>Narrated visual guide · 10 interactive labs · 22 backend interview Q&amp;As</p>
         </div>
       </div>
 
@@ -40,26 +52,76 @@
           </div>
         </div>
         <button class="stat-pill accent clickable" id="quiz-score-badge" title="Open module quiz (Q)">Quiz: 0/20</button>
-        <button class="icon-chip mobile-only-btn" id="btn-playlist-drawer" aria-label="Open course modules" aria-expanded="false">☰ Modules</button>
-        <button class="icon-chip desktop-only-btn" id="btn-theater" title="Theater Mode (T)">⛶ Theater</button>
-        <button class="icon-chip desktop-only-btn" id="btn-shortcuts" title="Keyboard Shortcuts (?)">?</button>
+        <button class="icon-chip theme-toggle-btn" id="btn-theme" title="Switch light / dark theme" aria-label="Switch color theme">
+          <svg class="ui-icon" id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="ui-icon hidden" id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+        <button class="icon-chip mobile-only-btn" id="btn-playlist-drawer" aria-label="Open course modules" aria-expanded="false">Modules</button>
+        <button class="icon-chip desktop-only-btn" id="btn-theater" title="Theater Mode (T)">
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <line x1="16" y1="4" x2="16" y2="20"></line>
+          </svg>
+          <span>Wide</span>
+        </button>
+        <button class="icon-chip desktop-only-btn" id="btn-shortcuts" title="Keyboard Shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
       </div>
     </header>
 
-    <!-- Main Player + Chapters Workspace -->
+    <!-- Main Player + Table of Contents Workspace -->
     <main class="workspace" id="workspace">
       <section class="player-col">
-        <!-- View Mode Tabs & Active Module Pill -->
+        <!-- View Mode Tabs & Active Module Indicator -->
         <div class="mode-bar">
           <div class="mode-tabs" role="tablist" aria-label="View modes">
-            <button class="mode-tab active" data-mode="video" role="tab" aria-selected="true"><span class="tab-icon" aria-hidden="true">🎬</span><span class="tab-label">Video</span></button>
-            <button class="mode-tab" data-mode="lab" role="tab" aria-selected="false"><span class="tab-icon" aria-hidden="true">⚡</span><span class="tab-label tab-label-full">Interactive Lab</span><span class="tab-label tab-label-short">Lab</span></button>
-            <button class="mode-tab" data-mode="quiz" role="tab" aria-selected="false"><span class="tab-icon" aria-hidden="true">📝</span><span class="tab-label">Quiz</span></button>
-            <button class="mode-tab" data-mode="interview" role="tab" aria-selected="false"><span class="tab-icon" aria-hidden="true">🎯</span><span class="tab-label">Interview</span><span class="tab-count">22</span></button>
-            <button class="mode-tab" data-mode="notes" role="tab" aria-selected="false"><span class="tab-icon" aria-hidden="true">📖</span><span class="tab-label tab-label-full">Transcript</span><span class="tab-label tab-label-short">Notes</span></button>
+            <button class="mode-tab active" data-mode="video" role="tab" aria-selected="true">
+              <span class="tab-icon" aria-hidden="true">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              </span>
+              <span class="tab-label">Walkthrough</span>
+            </button>
+            <button class="mode-tab" data-mode="lab" role="tab" aria-selected="false">
+              <span class="tab-icon" aria-hidden="true">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+              </span>
+              <span class="tab-label tab-label-full">Interactive Lab</span>
+              <span class="tab-label tab-label-short">Lab</span>
+            </button>
+            <button class="mode-tab" data-mode="quiz" role="tab" aria-selected="false">
+              <span class="tab-icon" aria-hidden="true">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              </span>
+              <span class="tab-label">Quiz</span>
+            </button>
+            <button class="mode-tab" data-mode="interview" role="tab" aria-selected="false">
+              <span class="tab-icon" aria-hidden="true">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              </span>
+              <span class="tab-label">Interview</span>
+              <span class="tab-count">22</span>
+            </button>
+            <button class="mode-tab" data-mode="notes" role="tab" aria-selected="false">
+              <span class="tab-icon" aria-hidden="true">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              </span>
+              <span class="tab-label tab-label-full">Transcript</span>
+              <span class="tab-label tab-label-short">Notes</span>
+            </button>
           </div>
           <div class="stage-meta">
-            <canvas id="waveform-canvas" width="96" height="24" title="Voiceover Audio Level"></canvas>
+            <canvas id="waveform-canvas" width="76" height="22" title="Narration Audio Level"></canvas>
             <button type="button" class="stage-module-trigger" id="stage-module-trigger" title="Switch module">
               <span class="stage-module-tag" id="stage-module-tag">Module 1 of 10</span>
               <span class="stage-module-chev" aria-hidden="true">▾</span>
@@ -68,20 +130,17 @@
           </div>
         </div>
 
-        <!-- 16:9 Cinema Stage -->
+        <!-- 16:9 Presentation Stage -->
         <div class="video-stage" id="video-stage">
-          <!-- Subtle Ambient Particle Canvas -->
-          <canvas class="ambient-canvas" id="ambient-canvas"></canvas>
-
-          <!-- Main Kinetic Scene Content -->
+          <!-- Main Visual Beat Content -->
           <div class="scene-content" id="scene-content"></div>
 
-          <!-- Center Play/Pause Ripple HUD -->
+          <!-- Center Play/Pause HUD -->
           <div class="hud-ripple" id="hud-ripple" aria-hidden="true"></div>
 
-          <!-- Synchronized Cinema Captions -->
+          <!-- Synchronized Captions -->
           <div class="subtitle-bar" id="subtitle-bar">
-            <span class="subtitle-text" id="subtitle-text">Press Play to start the narrated interactive video.</span>
+            <span class="subtitle-text" id="subtitle-text">Press Play to start the narrated walkthrough.</span>
           </div>
 
           <!-- Initial Play Overlay -->
@@ -89,11 +148,11 @@
             <div class="big-play-stack">
               <div class="big-play-ring">
                 <div class="big-play-circle">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
                 </div>
               </div>
-              <div class="big-play-title" id="big-play-title">Start Module 1: Domains &amp; Business Vocabulary</div>
-              <div class="big-play-caption">Neural voiceover + Web Audio SFX · Tap anywhere or press Space</div>
+              <div class="big-play-title" id="big-play-title">Module 1: Domains &amp; Business Vocabulary</div>
+              <div class="big-play-caption">Narrated walkthrough with architecture diagrams · Click anywhere or press Space</div>
             </div>
           </div>
 
@@ -105,7 +164,7 @@
           <div class="end-banner hidden" id="end-banner"></div>
         </div>
 
-        <!-- Video Player Timeline & Transport Controls -->
+        <!-- Player Timeline & Transport Controls -->
         <div class="controls-panel">
           <div class="timeline-wrap">
             <div class="timeline-tooltip hidden" id="timeline-tooltip">
@@ -123,35 +182,44 @@
 
           <div class="controls-row">
             <div class="ctrl-group ctrl-transport">
-              <button class="ctrl-btn" id="btn-prev" title="Previous Module (Shift+P)" aria-label="Previous Module">⏮</button>
-              <button class="ctrl-btn ctrl-beat-btn" id="btn-prev-beat" title="Previous Beat ([)" aria-label="Previous Beat">⟨ Beat</button>
-              <button class="ctrl-btn" id="btn-back10" title="Back 10s (←)" aria-label="Back 10 seconds">-10s</button>
-              <button class="ctrl-btn primary" id="btn-play" title="Play / Pause (Space)" aria-label="Play or Pause">▶</button>
-              <button class="ctrl-btn" id="btn-fwd10" title="Forward 10s (→)" aria-label="Forward 10 seconds">+10s</button>
-              <button class="ctrl-btn ctrl-beat-btn" id="btn-next-beat" title="Next Beat (])" aria-label="Next Beat">Beat ⟩</button>
-              <button class="ctrl-btn" id="btn-next" title="Next Module (Shift+N)" aria-label="Next Module">⏭</button>
+              <button class="ctrl-btn" id="btn-prev" title="Previous Module" aria-label="Previous Module">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+              </button>
+              <button class="ctrl-btn ctrl-beat-btn" id="btn-prev-beat" title="Previous Beat ([)" aria-label="Previous Beat">‹ Beat</button>
+              <button class="ctrl-btn mono" id="btn-back10" title="Back 10s (←)" aria-label="Back 10 seconds">-10s</button>
+              <button class="ctrl-btn primary" id="btn-play" title="Play / Pause (Space)" aria-label="Play or Pause">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              </button>
+              <button class="ctrl-btn mono" id="btn-fwd10" title="Forward 10s (→)" aria-label="Forward 10 seconds">+10s</button>
+              <button class="ctrl-btn ctrl-beat-btn" id="btn-next-beat" title="Next Beat (])" aria-label="Next Beat">Beat ›</button>
+              <button class="ctrl-btn" id="btn-next" title="Next Module" aria-label="Next Module">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+              </button>
               <span class="time-label" id="time-label">0:00 / 0:00</span>
             </div>
 
             <div class="ctrl-group ctrl-utility">
-              <button class="ctrl-btn mobile-beat-btn" id="btn-prev-beat-m" title="Previous Beat" aria-label="Previous Beat">⟨ Beat</button>
-              <button class="ctrl-btn mobile-beat-btn" id="btn-next-beat-m" title="Next Beat" aria-label="Next Beat">Beat ⟩</button>
-              <!-- Compact Audio Mixer Popover -->
+              <button class="ctrl-btn mobile-beat-btn" id="btn-prev-beat-m" title="Previous Beat" aria-label="Previous Beat">‹ Beat</button>
+              <button class="ctrl-btn mobile-beat-btn" id="btn-next-beat-m" title="Next Beat" aria-label="Next Beat">Beat ›</button>
+              <!-- Compact Audio Settings Popover -->
               <div class="mixer-anchor">
-                <button class="ctrl-btn" id="btn-mixer" title="Audio Mixer" aria-label="Audio Mixer">🎚️ <span class="ctrl-txt">Audio</span></button>
+                <button class="ctrl-btn" id="btn-mixer" title="Audio Settings" aria-label="Audio Settings">
+                  <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                  <span class="ctrl-txt">Audio</span>
+                </button>
                 <div class="mixer-popover hidden" id="mixer-popover">
-                  <div class="mixer-pop-title">Studio Sound Mixer</div>
+                  <div class="mixer-pop-title">Audio Settings</div>
                   <label class="mixer-slider-row">
-                    <span>🎙 Voiceover</span>
+                    <span>Narration</span>
                     <input type="range" id="voice-vol" min="0" max="1" step="0.05" value="1" />
                   </label>
                   <label class="mixer-slider-row">
-                    <span>🔔 UI &amp; Lab SFX</span>
+                    <span>UI &amp; Lab Cues</span>
                     <input type="range" id="sfx-vol" min="0" max="1" step="0.05" value="0.55" />
                   </label>
                   <div class="mixer-pop-actions">
-                    <button class="ctrl-btn" id="btn-ambient" style="flex:1">🎵 Ambient Pad: OFF</button>
-                    <button class="ctrl-btn" id="btn-mute" title="Mute All (M)" aria-label="Mute All">🔊</button>
+                    <button class="ctrl-btn" id="btn-ambient" style="flex:1">Ambient Tone: Off</button>
+                    <button class="ctrl-btn" id="btn-mute" title="Mute All (M)" aria-label="Mute All">Mute</button>
                   </div>
                 </div>
               </div>
@@ -163,8 +231,10 @@
                 <option value="1.5">1.5×</option>
                 <option value="2">2.0×</option>
               </select>
-              <button class="ctrl-btn active" id="btn-captions" title="Toggle Subtitles (C)" aria-label="Toggle Captions">CC</button>
-              <button class="ctrl-btn" id="btn-fullscreen" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+              <button class="ctrl-btn active mono" id="btn-captions" title="Toggle Captions (C)" aria-label="Toggle Captions">CC</button>
+              <button class="ctrl-btn" id="btn-fullscreen" title="Fullscreen (F)" aria-label="Fullscreen">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -173,17 +243,17 @@
       <!-- Mobile Playlist Backdrop -->
       <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
 
-      <!-- Module Playlist Sidebar (Drawer on Mobile) -->
-      <aside class="sidebar" id="sidebar" aria-label="Course Playlist">
+      <!-- Module Contents Sidebar (Bottom Sheet Drawer on Mobile) -->
+      <aside class="sidebar" id="sidebar" aria-label="Course Contents">
         <div class="drawer-handle" aria-hidden="true"><span></span></div>
         <div class="sidebar-header">
           <div>
-            <h2>Course Playlist</h2>
+            <h2>Contents</h2>
             <div class="sidebar-sub" id="sidebar-total-dur">10 Modules · 74 Beats</div>
           </div>
           <div class="sidebar-header-right">
-            <span class="mono small accent-text">Ch 1–30</span>
-            <button type="button" class="ctrl-btn mobile-only-btn" id="btn-close-sidebar" aria-label="Close playlist">✕</button>
+            <span class="mono small muted">Ch 1–30</span>
+            <button type="button" class="ctrl-btn mobile-only-btn" id="btn-close-sidebar" aria-label="Close contents">✕</button>
           </div>
         </div>
         <div class="drawer-progress mobile-only-block">
@@ -203,7 +273,7 @@
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast"></div>
 
-  <!-- Diagram Zoom Lightbox Modal (for inspecting architecture SVGs on mobile) -->
+  <!-- Diagram Zoom Lightbox Modal -->
   <div class="modal-backdrop hidden" id="diagram-modal" role="dialog" aria-modal="true" aria-label="Expanded Diagram">
     <div class="modal-card diagram-modal-card">
       <div class="modal-head">
@@ -214,28 +284,28 @@
         <button class="ctrl-btn" id="close-diagram-modal" aria-label="Close diagram">✕</button>
       </div>
       <div class="diagram-modal-body" id="diagram-modal-body"></div>
-      <div class="diagram-swipe-hint">↔ Pan horizontally to inspect full diagram</div>
+      <div class="diagram-swipe-hint">Pan horizontally to inspect the full diagram</div>
     </div>
   </div>
 
   <!-- Keyboard Shortcuts Modal -->
-  <div class="modal-backdrop hidden" id="shortcuts-modal">
+  <div class="modal-backdrop hidden" id="shortcuts-modal" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
     <div class="modal-card">
       <div class="modal-head">
         <h3>Keyboard Shortcuts</h3>
-        <button class="ctrl-btn" id="close-shortcuts">✕</button>
+        <button class="ctrl-btn" id="close-shortcuts" aria-label="Close shortcuts">✕</button>
       </div>
       <div class="shortcuts-grid">
         <div><kbd>Space</kbd><span>Play / Pause</span></div>
         <div><kbd>←</kbd> <kbd>→</kbd><span>Seek −5s / +5s</span></div>
-        <div><kbd>[</kbd> <kbd>]</kbd><span>Previous / Next Visual Beat</span></div>
+        <div><kbd>[</kbd> <kbd>]</kbd><span>Previous / Next Beat</span></div>
         <div><kbd>L</kbd><span>Toggle Interactive Lab</span></div>
         <div><kbd>Q</kbd><span>Toggle Module Quiz</span></div>
-        <div><kbd>I</kbd><span>Toggle 22 Interview Q&amp;As</span></div>
+        <div><kbd>I</kbd><span>Toggle Interview Q&amp;As</span></div>
         <div><kbd>N</kbd><span>Toggle Transcript &amp; Notes</span></div>
         <div><kbd>C</kbd><span>Toggle Captions</span></div>
-        <div><kbd>T</kbd><span>Toggle Theater Mode</span></div>
-        <div><kbd>M</kbd><span>Mute / Unmute All Audio</span></div>
+        <div><kbd>T</kbd><span>Toggle Wide View</span></div>
+        <div><kbd>M</kbd><span>Mute / Unmute Audio</span></div>
         <div><kbd>F</kbd><span>Fullscreen Stage</span></div>
         <div><kbd>?</kbd><span>Show / Hide Shortcuts</span></div>
       </div>

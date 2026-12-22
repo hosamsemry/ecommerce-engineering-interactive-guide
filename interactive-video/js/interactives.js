@@ -192,9 +192,9 @@ const LABS = {
           </div>
           <div class="stock-meters" id="m3-meters"></div>
           <div class="lab-btn-row wrap" style="margin-top:10px">
-            <button class="lab-btn primary" id="m3-race">⚡ Simulate 2 Simultaneous Buyers</button>
-            <button class="lab-btn" id="m3-expire">⏱ Expire Reservation</button>
-            <button class="lab-btn" id="m3-reset">↺ Reset Stock=1</button>
+            <button class="lab-btn primary" id="m3-race">Simulate 2 Simultaneous Buyers</button>
+            <button class="lab-btn" id="m3-expire">Expire Reservation</button>
+            <button class="lab-btn" id="m3-reset">Reset Stock=1</button>
           </div>
           <div class="lab-status-box" id="m3-log"></div>
         </div>
@@ -248,16 +248,16 @@ const LABS = {
         // Both read available=1 concurrently and reserve!
         reserved += 2;
         ledger.push({ ts: now, delta: "-1", reason: "Buyer A Reserved (unprotected)", ref: "ORD-A" });
-        ledger.push({ ts: now, delta: "-1", reason: "Buyer B Reserved (RACE BUG!)", ref: "ORD-B" });
+        ledger.push({ ts: now, delta: "-1", reason: "Buyer B Reserved (RACE BUG)", ref: "ORD-B" });
         sfx("collision");
         logClass = "danger";
-        logMsg = "🚨 <strong>OVERSELL!</strong> Buyer A & Buyer B both read <code>available=1</code> before either wrote. Available dropped to <strong>-1</strong>!";
+        logMsg = "<strong>Oversell:</strong> Buyer A &amp; Buyer B both read <code>available=1</code> before either wrote. Available dropped to <strong>-1</strong>.";
       } else {
         reserved += 1;
         ledger.push({ ts: now, delta: "-1", reason: "Buyer A Reserved (Row Lock OK)", ref: "ORD-A" });
         sfx("lock");
         logClass = "good";
-        logMsg = "✅ <strong>SAFE!</strong> PostgreSQL row lock serialized both requests: Buyer A reserved unit #1; Buyer B saw <code>available=0</code> and received clean <code>409 Out of Stock</code>.";
+        logMsg = "<strong>Safe:</strong> PostgreSQL row lock serialized both requests: Buyer A reserved unit #1; Buyer B saw <code>available=0</code> and received <code>409 Out of Stock</code>.";
       }
       render();
     };
@@ -269,7 +269,7 @@ const LABS = {
       ledger.push({ ts: now, delta: "+1", reason: "Reservation Expired (Celery Sweep)", ref: "JOB-EXP" });
       sfx("success");
       logClass = "good";
-      logMsg = "⏱ Background expiry worker released 1 unpaid reservation back to <code>available</code> stock.";
+      logMsg = "Background expiry worker released 1 unpaid reservation back to <code>available</code> stock.";
       render();
     };
 
@@ -278,7 +278,7 @@ const LABS = {
       onHand = 1; reserved = 0;
       ledger = [{ ts: "09:00", delta: "+1", reason: "Purchase Receipt #PO-101", ref: "WH-CAIRO" }];
       logClass = "";
-      logMsg = "Stock reset to 1. Compare Unsafe Mode vs Safe Locking Mode!";
+      logMsg = "Stock reset to 1. Compare Unsafe Mode vs Safe Locking Mode.";
       sfx("click");
       render();
     };
@@ -327,7 +327,7 @@ const LABS = {
           if (state.order !== "PENDING_PAYMENT") return err("Illegal: Payment already finalized or order cancelled.");
           state.payment = "CAPTURED";
           state.order = "CONFIRMED";
-          ok("Webhook verified: Payment → CAPTURED, Order → CONFIRMED (still UNFULFILLED!).");
+          ok("Webhook verified: Payment → CAPTURED, Order → CONFIRMED (still UNFULFILLED).");
         }
       },
       {
@@ -362,12 +362,12 @@ const LABS = {
         }
       },
       {
-        label: "🚫 Try Illegal Jump",
+        label: "Try Illegal Jump",
         danger: true,
-        run: () => err("Domain Guard Rejected: Cannot jump directly from " + state.order + " → PENDING_PAYMENT!")
+        run: () => err("Domain Guard Rejected: Cannot jump directly from " + state.order + " → PENDING_PAYMENT.")
       },
       {
-        label: "↺ Reset",
+        label: "Reset",
         run: () => {
           state = { order: "PENDING_PAYMENT", payment: "PENDING", fulfilment: "UNFULFILLED", ret: "NONE", orderedQty: 2, fulfilledQty: 0, returnedQty: 0, refundedQty: 0 };
           audit = ["Order #881 reset → PENDING_PAYMENT"];
@@ -377,13 +377,13 @@ const LABS = {
     ];
 
     function ok(msg) {
-      fbType = "good"; feedback = "✅ " + msg;
+      fbType = "good"; feedback = msg;
       audit.push(msg);
       sfx("success");
       render();
     }
     function err(msg) {
-      fbType = "danger"; feedback = "🛑 " + msg;
+      fbType = "danger"; feedback = msg;
       audit.push("[BLOCKED] " + msg);
       sfx("error");
       render();
@@ -391,10 +391,10 @@ const LABS = {
 
     function render() {
       el.querySelector("#m4-dims").innerHTML = `
-        <div class="dim-pill"><span>Order</span><strong style="color:#38bdf8">${state.order}</strong></div>
-        <div class="dim-pill"><span>Payment</span><strong style="color:#34d399">${state.payment}</strong></div>
-        <div class="dim-pill"><span>Fulfilment</span><strong style="color:#fbbf24">${state.fulfilment}</strong></div>
-        <div class="dim-pill"><span>Return</span><strong style="color:#f472b6">${state.ret}</strong></div>
+        <div class="dim-pill"><span>Order</span><strong style="color:var(--slate-blue)">${state.order}</strong></div>
+        <div class="dim-pill"><span>Payment</span><strong style="color:var(--good)">${state.payment}</strong></div>
+        <div class="dim-pill"><span>Fulfilment</span><strong style="color:var(--warn)">${state.fulfilment}</strong></div>
+        <div class="dim-pill"><span>Return</span><strong style="color:var(--plum)">${state.ret}</strong></div>
       `;
       el.querySelector("#m4-qtys").innerHTML = `OrderLine Quantities → Ordered: <strong>${state.orderedQty}</strong> | Fulfilled: <strong>${state.fulfilledQty}</strong> | Returned: <strong>${state.returnedQty}</strong> | Refunded: <strong>${state.refundedQty}</strong>`;
       const actEl = el.querySelector("#m4-actions");
@@ -430,10 +430,10 @@ const LABS = {
           </div>
           <div class="stock-meters" id="m5-stats" style="margin-top:10px"></div>
           <div class="lab-btn-row wrap" style="margin-top:10px">
-            <button class="lab-btn primary" id="m5-dup5">⚡ Fire 5× Duplicate Webhooks</button>
-            <button class="lab-btn" id="m5-noredir">🌐 Browser Closed Before Redirect</button>
-            <button class="lab-btn danger" id="m5-tamper">☠ Spoofed Signature</button>
-            <button class="lab-btn" id="m5-reset">↺ Reset</button>
+            <button class="lab-btn primary" id="m5-dup5">Fire 5× Duplicate Webhooks</button>
+            <button class="lab-btn" id="m5-noredir">Browser Closed Before Redirect</button>
+            <button class="lab-btn danger" id="m5-tamper">Spoofed Signature</button>
+            <button class="lab-btn" id="m5-reset">Reset</button>
           </div>
         </div>
         <div class="lab-card">
@@ -446,7 +446,7 @@ const LABS = {
     function handleWebhook(evId, validSig, note) {
       if (sigVerifyOn && !validSig) {
         sfx("error");
-        eventsLog.push({ ok: false, text: `401 REJECTED (${evId}): Invalid HMAC signature — spoof blocked!` });
+        eventsLog.push({ ok: false, text: `401 REJECTED (${evId}): Invalid HMAC signature — spoof blocked.` });
         return;
       }
       if (idempotencyOn && processedEvents.has(evId)) {
@@ -463,8 +463,8 @@ const LABS = {
       eventsLog.push({
         ok: !badDup,
         text: badDup
-          ? `🚨 BUG (${evId}): Duplicate processed! Fulfilment job #${fulfilmentJobs} created & stock deducted again!`
-          : `✅ 200 OK (${evId}): ${note} Order → CONFIRMED, 1 fulfilment job queued.`
+          ? `BUG (${evId}): Duplicate processed — fulfilment job #${fulfilmentJobs} created and stock deducted again.`
+          : `200 OK (${evId}): ${note} Order → CONFIRMED, 1 fulfilment job queued.`
       });
     }
 
@@ -525,9 +525,9 @@ const LABS = {
           <div class="stock-meters" id="m6-stock"></div>
           <p class="lab-muted" style="margin:8px 0">Returned Item: <strong>1× Denim Jacket</strong> (Status: <span id="m6-rma" class="mono"></span>)</p>
           <div class="lab-btn-row wrap">
-            <button class="lab-btn active-good" id="m6-sellable">✓ Classify Sellable (+1 Stock)</button>
-            <button class="lab-btn danger" id="m6-damaged">⚠ Classify Damaged (Quarantine)</button>
-            <button class="lab-btn" id="m6-reset">↺ Reset</button>
+            <button class="lab-btn active-good" id="m6-sellable">Classify Sellable (+1 Stock)</button>
+            <button class="lab-btn danger" id="m6-damaged">Classify Damaged (Quarantine)</button>
+            <button class="lab-btn" id="m6-reset">Reset</button>
           </div>
           <div class="lab-status-box" id="m6-msg" style="margin-top:8px"></div>
         </div>
@@ -536,7 +536,7 @@ const LABS = {
           <div class="lab-mono-box small">
             <div>Order #502 → <strong>2 Split Shipments</strong>:</div>
             <div>• PKG-1 (Cairo WH · Aramex): <span class="good">DELIVERED</span></div>
-            <div>• PKG-2 (Alex WH · Bosta): <span style="color:#fbbf24">IN_TRANSIT</span></div>
+            <div>• PKG-2 (Alex WH · Bosta): <span style="color:var(--warn)">IN_TRANSIT</span></div>
           </div>
           <div class="lab-controls-col" style="margin-top:10px">
             <label class="lab-row">
@@ -545,7 +545,7 @@ const LABS = {
             </label>
             <div class="snap-box protected">
               <div class="mono small">Historical Order #502 Snapshot: <strong class="good">${orderAddrSnapshot}</strong></div>
-              <div class="mono small" id="m6-addr-note">Edit the saved address above — the historical order address never silently mutates!</div>
+              <div class="mono small" id="m6-addr-note">Edit the saved address above — the historical order address never silently mutates.</div>
             </div>
           </div>
         </div>
@@ -561,20 +561,20 @@ const LABS = {
       el.querySelector("#m6-msg").textContent = msg;
       const changed = savedAddr.trim() !== orderAddrSnapshot;
       el.querySelector("#m6-addr-note").innerHTML = changed
-        ? `<span class="good">✓ Saved address changed to "${savedAddr}", while Order #502 kept its original snapshot!</span>`
-        : "Edit the saved address above — the historical order address never silently mutates!";
+        ? `<span class="good">Saved address changed to "${savedAddr}", while Order #502 kept its original snapshot.</span>`
+        : "Edit the saved address above — the historical order address never silently mutates.";
     }
 
     el.querySelector("#m6-sellable").onclick = () => {
       if (rmaStatus !== "RECEIVED_AT_WAREHOUSE") { sfx("error"); return; }
       availableStock += 1; rmaStatus = "RESTOCKED_&_REFUNDED";
-      msg = "✅ Inspected & confirmed sellable → +1 added to available inventory & refund triggered.";
+      msg = "Inspected & confirmed sellable → +1 added to available inventory and refund triggered.";
       sfx("success"); render();
     };
     el.querySelector("#m6-damaged").onclick = () => {
       if (rmaStatus !== "RECEIVED_AT_WAREHOUSE") { sfx("error"); return; }
       damagedStock += 1; rmaStatus = "QUARANTINED_&_REFUNDED";
-      msg = "🛡️ Marked DAMAGED → Quarantined (+0 available stock). Prevented reselling broken merchandise!";
+      msg = "Marked DAMAGED → Quarantined (+0 available stock). Prevented reselling damaged merchandise.";
       sfx("lock"); render();
     };
     el.querySelector("#m6-reset").onclick = () => {
@@ -600,8 +600,8 @@ const LABS = {
             <button class="lab-btn" id="m7-outbox">Transactional Outbox</button>
           </div>
           <div class="lab-btn-row wrap">
-            <button class="lab-btn danger" id="m7-crash">💥 Commit Order & Crash Process</button>
-            <button class="lab-btn primary" id="m7-relay">▶ Run Outbox Relay Worker</button>
+            <button class="lab-btn danger" id="m7-crash">Commit Order &amp; Crash Process</button>
+            <button class="lab-btn primary" id="m7-relay">Run Outbox Relay Worker</button>
           </div>
         </div>
         <div class="outbox-flow" id="m7-flow"></div>
@@ -628,12 +628,12 @@ const LABS = {
 
     el.querySelector("#m7-dual").onclick = () => {
       useOutbox = false;
-      state = { dbOrder: "—", outboxRow: "Not Used", celeryQueue: "—", status: "Dual-Write mode selected. Now trigger a crash after commit!", cls: "" };
+      state = { dbOrder: "—", outboxRow: "Not Used", celeryQueue: "—", status: "Dual-Write mode selected. Trigger a crash after commit to observe lost events.", cls: "" };
       sfx("click"); render();
     };
     el.querySelector("#m7-outbox").onclick = () => {
       useOutbox = true;
-      state = { dbOrder: "—", outboxRow: "Ready", celeryQueue: "—", status: "Transactional Outbox selected. Order + OutboxEvent commit in ONE SQL transaction!", cls: "" };
+      state = { dbOrder: "—", outboxRow: "Ready", celeryQueue: "—", status: "Transactional Outbox selected. Order + OutboxEvent commit in one SQL transaction.", cls: "" };
       sfx("lock"); render();
     };
     el.querySelector("#m7-crash").onclick = () => {
@@ -641,8 +641,8 @@ const LABS = {
         state = {
           dbOrder: "ORDER #77 COMMITTED",
           outboxRow: "N/A",
-          celeryQueue: "💀 EVENT LOST!",
-          status: "🚨 <strong>DUAL-WRITE BUG:</strong> Process crashed after SQL COMMIT and before Celery publish. Order #77 exists in DB, but fulfilment & email NEVER ran!",
+          celeryQueue: "EVENT LOST",
+          status: "<strong>Dual-Write Bug:</strong> Process crashed after SQL COMMIT and before Celery publish. Order #77 exists in DB, but fulfilment and email never ran.",
           cls: "danger"
         };
         sfx("collision");
@@ -651,7 +651,7 @@ const LABS = {
           dbOrder: "ORDER #77 COMMITTED",
           outboxRow: "PENDING",
           celeryQueue: "Waiting for Relay",
-          status: "🛡️ <strong>CRASH SURVIVED!</strong> Both Order #77 and OutboxEvent committed atomically. Click <strong>'Run Outbox Relay Worker'</strong> to recover!",
+          status: "<strong>Crash Survived:</strong> Both Order #77 and OutboxEvent committed atomically. Click <strong>Run Outbox Relay Worker</strong> to recover.",
           cls: "warn"
         };
         sfx("lock");
@@ -661,9 +661,9 @@ const LABS = {
     el.querySelector("#m7-relay").onclick = () => {
       state = {
         dbOrder: "ORDER #77 COMMITTED",
-        outboxRow: "DELIVERED ✓",
-        celeryQueue: "✅ TASK DELIVERED",
-        status: "✅ <strong>RECOVERED!</strong> Outbox relay polled undelivered row, published to Celery (idempotent consumer), and marked it delivered.",
+        outboxRow: "DELIVERED",
+        celeryQueue: "TASK DELIVERED",
+        status: "<strong>Recovered:</strong> Outbox relay polled the undelivered row, published to Celery (idempotent consumer), and marked it delivered.",
         cls: "good"
       };
       sfx("success"); render();
@@ -678,31 +678,31 @@ const LABS = {
   "module-08": (el, sfx) => {
     const attacks = [
       {
-        name: "💲 Price Tamper",
+        name: "Price Tamper",
         req: 'POST /api/orders/\n{ "sku": "LAPTOP-1", "qty": 1, "client_total": 1.00 }',
         res: "422 / Ignored client_total → Server recalculated $1,299.00",
         defense: "Never trust client-supplied prices, discounts, or shipping fees. Backend owns every pricing calculation."
       },
       {
-        name: "🔓 IDOR / BOLA",
+        name: "IDOR / BOLA",
         req: "GET /api/orders/1042/\nAuthorization: Bearer <customer_B_token>",
         res: "404 Not Found (Object-level ownership failed)",
         defense: "Filter every query by `customer=request.user` in the backend; never rely on frontend hiding IDs."
       },
       {
-        name: "🎟 Coupon Brute-Force",
+        name: "Coupon Brute-Force",
         req: "POST /api/checkout/quote/ × 250/min\n{ \"coupon\": \"SAVE50_TRY_041\" }",
         res: "429 Too Many Requests (Rate-limited + lockout)",
         defense: "Apply strict per-IP/per-account rate limits on coupon, login, OTP, and checkout endpoints."
       },
       {
-        name: "📦 Inventory Hoarding",
+        name: "Inventory Hoarding",
         req: "POST /api/orders/ × 50 bots\nHolding unpaid reservations on limited sneaker SKU",
         res: "429 Blocked (Per-customer limit + short TTL + bot defense)",
         defense: "Enforce per-account purchase/reservation caps, short reservation TTLs, and layered abuse controls."
       },
       {
-        name: "🛡️ Rogue Staff Refund",
+        name: "Rogue Staff Refund",
         req: "POST /api/payments/99/refunds/\nRole: catalog_editor (no refund permission)",
         res: "403 Forbidden + Security Audit Log Alert",
         defense: "Strict least-privilege RBAC, MFA for staff, and immutable audit logs on refunds & stock changes."
@@ -713,7 +713,7 @@ const LABS = {
     el.innerHTML = `
       <div class="lab-grid-2">
         <div class="lab-card">
-          <div class="lab-badge">Launch Simulated Ecommerce Attack</div>
+          <div class="lab-badge">Simulated Ecommerce Attack</div>
           <div class="lab-btn-row wrap" id="m8-btns"></div>
           <pre class="lab-pre" id="m8-req" style="margin-top:10px"></pre>
         </div>
@@ -731,7 +731,7 @@ const LABS = {
       el.querySelector("#m8-req").textContent = a.req;
       el.querySelector("#m8-res").innerHTML = `
         <div class="lab-badge">Backend Defense Response</div>
-        <div class="lab-status-box good" style="margin-bottom:10px">🛡️ <strong>${a.res}</strong></div>
+        <div class="lab-status-box good" style="margin-bottom:10px"><strong>${a.res}</strong></div>
         <div class="lab-kv"><span>Why It Works</span><p>${a.defense}</p></div>
       `;
     }
@@ -761,7 +761,7 @@ const LABS = {
       { key: "indexes", label: "SQL Indexes & Fix N+1" },
       { key: "cache", label: "Cache Safe Product Reads" },
       { key: "throttle", label: "Checkout Queue & Rate Limit" },
-      { key: "blindWorkers", label: "⚠ Blindly Add 50 App Workers", bad: true }
+      { key: "blindWorkers", label: "Blindly Add 50 App Workers", bad: true }
     ];
 
     function render() {
@@ -802,16 +802,16 @@ const LABS = {
       const vEl = el.querySelector("#m9-verdict");
       if (toggles.blindWorkers && dbLoad > 75) {
         vEl.className = "lab-status-box danger";
-        vEl.innerHTML = "🚨 <strong>Anti-pattern!</strong> Adding app workers while PostgreSQL is saturated piles up connections and lock waits!";
+        vEl.innerHTML = "<strong>Anti-pattern:</strong> Adding app workers while PostgreSQL is saturated piles up connections and lock waits.";
       } else if (dbLoad > 80) {
         vEl.className = "lab-status-box danger";
-        vEl.innerHTML = "🔥 Database saturated! Enable SQL Indexes, Read Cache, and Checkout Queueing to survive the flash sale.";
+        vEl.innerHTML = "<strong>Database saturated:</strong> Enable SQL Indexes, Read Cache, and Checkout Queueing to absorb the flash sale.";
       } else if (dbLoad > 55) {
         vEl.className = "lab-status-box warn";
-        vEl.innerHTML = "⚠️ Elevated lock waits — add one more mitigation for safe flash-sale headroom.";
+        vEl.innerHTML = "<strong>Elevated lock waits:</strong> Add one more mitigation for safe flash-sale headroom.";
       } else {
         vEl.className = "lab-status-box good";
-        vEl.innerHTML = "✅ <strong>Flash-Sale Ready!</strong> Bottleneck controlled with healthy DB lock waits, sub-second p99, and graceful backpressure.";
+        vEl.innerHTML = "<strong>Flash-Sale Ready:</strong> Bottleneck controlled with healthy DB lock waits, sub-second p99, and graceful backpressure.";
       }
     }
 
@@ -876,9 +876,9 @@ const LABS = {
     el.innerHTML = `
       <div class="lab-card">
         <div class="lab-btn-row wrap" style="margin-bottom:10px">
-          <button class="lab-btn" data-tab="models">🧠 12 Mental Models</button>
-          <button class="lab-btn" data-tab="mistakes">🚫 20 Classic Mistakes</button>
-          <button class="lab-btn" data-tab="roadmap">🗺️ 7-Phase Roadmap</button>
+          <button class="lab-btn" data-tab="models">12 Mental Models</button>
+          <button class="lab-btn" data-tab="mistakes">20 Classic Mistakes</button>
+          <button class="lab-btn" data-tab="roadmap">7-Phase Roadmap</button>
         </div>
         <div id="m10-body"></div>
       </div>
