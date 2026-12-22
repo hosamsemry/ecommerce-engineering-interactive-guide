@@ -101,7 +101,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 button, a, select, input[type="range"], label { touch-action: manipulation; }
 body.drawer-lock { overflow: hidden; }
-.mobile-only-btn, .mobile-only-block, .mobile-beat-btn, .tab-label-short, .snap-arrow-v, .drawer-handle, .sidebar-backdrop, .stage-module-chev, .mobile-only-hint { display: none; }
 
 html, body {
   min-height: 100%;
@@ -109,10 +108,10 @@ html, body {
   color: var(--text);
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+body { overflow-x: clip; }
 
 /* Subtle scrollbars */
 ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -543,7 +542,7 @@ html, body {
 /* Visual Beat Components */
 .vis-pipeline {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
   gap: 10px;
 }
 .vis-pipe-step {
@@ -1738,6 +1737,7 @@ kbd {
 }
 .transcript-list { display: flex; flex-direction: column; gap: 8px; }
 .transcript-item {
+  flex-shrink: 0;
   text-align: left;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -1756,6 +1756,7 @@ kbd {
 .int-search { min-width: 220px; flex: 1; max-width: 340px; }
 .int-list { display: flex; flex-direction: column; gap: 8px; }
 .int-card {
+  flex-shrink: 0;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1844,6 +1845,13 @@ kbd {
     transform: scale(0.97);
   }
   input[type="range"] { height: 28px; }
+}
+
+/* Desktop-only visibility guard so mobile-only buttons never bleed into desktop bars */
+@media (min-width: 821px) {
+  .mobile-only-btn, .mobile-only-block, .mobile-beat-btn, .tab-label-short, .snap-arrow-v, .drawer-handle, .sidebar-backdrop, .stage-module-chev, .mobile-only-hint {
+    display: none !important;
+  }
 }
 
 /* Responsive: Tablet */
@@ -2125,13 +2133,17 @@ kbd {
   .ctrl-utility .ctrl-select {
     height: 36px;
     min-width: 36px;
-    padding: 0 8px;
+    padding: 0 7px;
     font-size: 12px;
     border-radius: 8px;
     flex: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+  .ctrl-utility .ctrl-select {
+    min-width: 62px;
+    padding: 0 5px;
   }
   .ctrl-utility .mixer-anchor { flex: 1; display: flex; }
   .ctrl-utility .mixer-anchor > .ctrl-btn { width: 100%; }

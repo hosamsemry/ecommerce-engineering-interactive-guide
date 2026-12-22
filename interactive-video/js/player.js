@@ -657,9 +657,9 @@
       <div class="overlay-header">
         <div>
           <div class="cue-tag">Reference Notes · ${mod.chapters}</div>
-          <h3>${mod.title} — Key Takeaways & Narration Script</h3>
+          <h3>${mod.title} — Key Takeaways &amp; Narration Script</h3>
         </div>
-        <button class="pill-btn" id="notes-back-video">← Back to Video</button>
+        <button class="pill-btn" id="notes-back-video">← Back to Walkthrough</button>
       </div>
       <div class="overlay-body notes-body">
         <div class="notes-section">
@@ -754,7 +754,7 @@
     });
 
     if (elBtnPlaylistDrawer) {
-      elBtnPlaylistDrawer.textContent = `Modules (${state.modIdx + 1}/${modules.length})`;
+      elBtnPlaylistDrawer.textContent = `${state.modIdx + 1}/${modules.length} ▾`;
     }
 
     elProgressSummary.textContent = `${state.completedModules.size} / ${modules.length} Modules`;
