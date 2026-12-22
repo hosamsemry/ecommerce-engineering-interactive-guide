@@ -3,14 +3,16 @@
 Generate neural TTS MP3 narration files and millisecond-accurate cue/subtitle
 timings for all interactive video modules using edge-tts.
 
+Synthesizes each visual beat (cue) independently, computes exact MPEG frame
+durations, concatenates raw CBR MP3 frames seamlessly, and offsets every
+SentenceBoundary subtitle to exact millisecond sync.
+
 Usage:
-  uv run --with edge-tts python3 scripts/generate_audio.py
+  uv run --with edge-tts python3 interactive-video/scripts/generate_audio.py
 """
 
 import asyncio
 import json
-import os
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +24,59 @@ AUDIO_DIR = ROOT / "audio"
 TIMINGS_FILE = ROOT / "data" / "timings.js"
 VOICE = "en-US-BrianMultilingualNeural"
 RATE = "+0%"
+
+# MPEG Layer III bitrate & sample-rate tables for exact MP3 frame duration parsing
+BITRATES_V1_L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0]
+BITRATES_V2_L3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0]
+SAMPLERATES = {
+    3: [44100, 48000, 32000],  # MPEG 1
+    2: [22050, 24000, 16000],  # MPEG 2
+    0: [11025, 12000, 8000],   # MPEG 2.5
+}
+
+
+def mp3_duration_seconds(data: bytes) -> float:
+    """Compute exact duration of raw MP3 frame stream in seconds."""
+    i = 0
+    n = len(data)
+    # Skip optional ID3v2 tag
+    if n >= 10 and data[:3] == b"ID3":
+        tag_size = (
+            ((data[6] & 0x7F) << 21)
+            | ((data[7] & 0x7F) << 14)
+            | ((data[8] & 0x7F) << 7)
+            | (data[9] & 0x7F)
+        )
+        i = 10 + tag_size
+
+    total_sec = 0.0
+    while i + 4 <= n:
+        b0, b1, b2 = data[i], data[i + 1], data[i + 2]
+        if b0 != 0xFF or (b1 & 0xE0) != 0xE0:
+            i += 1
+            continue
+        ver = (b1 >> 3) & 0x03
+        layer = (b1 >> 1) & 0x03
+        br_idx = (b2 >> 4) & 0x0F
+        sr_idx = (b2 >> 2) & 0x03
+        pad = (b2 >> 1) & 0x01
+        if ver == 1 or layer != 1 or br_idx in (0, 15) or sr_idx == 3:
+            i += 1
+            continue
+        sr = SAMPLERATES[ver][sr_idx]
+        if ver == 3:  # MPEG 1 Layer III
+            br = BITRATES_V1_L3[br_idx] * 1000
+            samples = 1152
+            frame_len = (144 * br) // sr + pad
+        else:  # MPEG 2 / 2.5 Layer III
+            br = BITRATES_V2_L3[br_idx] * 1000
+            samples = 576
+            frame_len = (72 * br) // sr + pad
+        if frame_len <= 0 or i + frame_len > n:
+            break
+        total_sec += samples / sr
+        i += frame_len
+    return total_sec
 
 
 def load_modules_from_js():
@@ -37,97 +92,77 @@ def load_modules_from_js():
     return json.loads(out)
 
 
-def norm(s: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"[^a-zA-Z0-9\s]", "", s)).strip().lower()
-
-
-async def synthesize_module(mod: dict, retries: int = 3) -> dict:
-    mod_id = mod["id"]
-    cues = mod["cues"]
-    full_text = "\n\n".join(c["spoken"].strip() for c in cues)
-    out_mp3 = AUDIO_DIR / f"{mod_id}.mp3"
-
+async def synthesize_cue(
+    cue: dict, sem: asyncio.Semaphore, retries: int = 4
+) -> tuple[bytes, list, float]:
+    text = cue["spoken"].strip()
     last_err = None
     for attempt in range(1, retries + 1):
         try:
-            communicate = edge_tts.Communicate(
-                full_text,
-                voice=VOICE,
-                rate=RATE,
-                boundary="SentenceBoundary",
-            )
-            audio_chunks = []
-            sentences = []
-            async for chunk in communicate.stream():
-                if chunk["type"] == "audio":
-                    audio_chunks.append(chunk["data"])
-                elif chunk["type"] == "SentenceBoundary":
-                    start_s = round(chunk["offset"] / 1e7, 3)
-                    dur_s = round(chunk["duration"] / 1e7, 3)
-                    sentences.append(
-                        {
-                            "start": start_s,
-                            "end": round(start_s + dur_s, 3),
-                            "text": chunk["text"].strip(),
-                        }
-                    )
+            async with sem:
+                communicate = edge_tts.Communicate(
+                    text,
+                    voice=VOICE,
+                    rate=RATE,
+                    boundary="SentenceBoundary",
+                )
+                audio_chunks = []
+                sentences = []
 
-            if not audio_chunks:
+                async def _stream():
+                    async for chunk in communicate.stream():
+                        if chunk["type"] == "audio":
+                            audio_chunks.append(chunk["data"])
+                        elif chunk["type"] == "SentenceBoundary":
+                            start_s = chunk["offset"] / 1e7
+                            dur_s = chunk["duration"] / 1e7
+                            sentences.append(
+                                {
+                                    "start": start_s,
+                                    "end": start_s + dur_s,
+                                    "text": chunk["text"].strip(),
+                                }
+                            )
+
+                await asyncio.wait_for(_stream(), timeout=35.0)
+
+            raw_mp3 = b"".join(audio_chunks)
+            if not raw_mp3:
                 raise RuntimeError("No audio bytes received")
 
-            out_mp3.write_bytes(b"".join(audio_chunks))
-
-            # Align sentence boundaries to cues cleanly
-            total_dur = sentences[-1]["end"] + 0.35 if sentences else 30.0
-            cue_ranges = align_cues(cues, sentences, total_dur)
-
-            print(
-                f"✓ {mod_id}: {out_mp3.stat().st_size // 1024} KB, "
-                f"{total_dur:.1f}s, {len(sentences)} sentences, {len(cue_ranges)} cues"
-            )
-            return {
-                "duration": round(total_dur, 3),
-                "cues": cue_ranges,
-                "subtitles": sentences,
-            }
+            dur = mp3_duration_seconds(raw_mp3)
+            if dur <= 0.1 and sentences:
+                dur = sentences[-1]["end"] + 0.25
+            return raw_mp3, sentences, dur
         except Exception as exc:
             last_err = exc
-            print(f"  retry {attempt}/{retries} for {mod_id}: {exc}", file=sys.stderr)
-            await asyncio.sleep(1.5 * attempt)
+            print(
+                f"  retry {attempt}/{retries} for {cue['id']}: {exc}",
+                file=sys.stderr,
+                flush=True,
+            )
+            await asyncio.sleep(1.2 * attempt)
 
-    raise RuntimeError(f"Failed synthesizing {mod_id}: {last_err}")
+    raise RuntimeError(f"Failed synthesizing cue {cue['id']}: {last_err}")
 
 
-def align_cues(cues: list, sentences: list, total_dur: float) -> list:
-    if not sentences:
-        step = total_dur / max(1, len(cues))
-        return [
-            {
-                "id": c["id"],
-                "start": round(i * step, 3),
-                "end": round((i + 1) * step, 3),
-            }
-            for i, c in enumerate(cues)
-        ]
+async def synthesize_module(mod: dict, sem: asyncio.Semaphore) -> dict:
+    mod_id = mod["id"]
+    cues = mod["cues"]
+    out_mp3 = AUDIO_DIR / f"{mod_id}.mp3"
 
-    # Match each cue's normalized text prefix against the sequence of sentences
+    cue_results = await asyncio.gather(*(synthesize_cue(c, sem) for c in cues))
+
+    combined_mp3 = bytearray()
     cue_ranges = []
-    s_idx = 0
-    for c_i, cue in enumerate(cues):
-        target = norm(cue["spoken"])
-        start_t = sentences[min(s_idx, len(sentences) - 1)]["start"] if c_i > 0 else 0.0
-        accum = ""
-        end_t = start_t
-        while s_idx < len(sentences):
-            s_norm = norm(sentences[s_idx]["text"])
-            next_accum = (accum + " " + s_norm).strip()
-            end_t = sentences[s_idx]["end"]
-            s_idx += 1
-            accum = next_accum
-            # Stop once we've covered at least ~92% of the cue's normalized length
-            # (or matched the end of the cue text)
-            if len(accum) >= len(target) * 0.92:
-                break
+    all_subtitles = []
+    cursor = 0.0
+
+    for cue, (raw_mp3, sentences, dur) in zip(cues, cue_results):
+        start_t = cursor
+        combined_mp3.extend(raw_mp3)
+        end_t = start_t + dur
+
         cue_ranges.append(
             {
                 "id": cue["id"],
@@ -136,29 +171,58 @@ def align_cues(cues: list, sentences: list, total_dur: float) -> list:
             }
         )
 
-    # Ensure seamless coverage from 0.0 to total_dur
+        if sentences:
+            for s in sentences:
+                all_subtitles.append(
+                    {
+                        "start": round(start_t + s["start"], 3),
+                        "end": round(min(end_t, start_t + s["end"]), 3),
+                        "text": s["text"],
+                    }
+                )
+        else:
+            all_subtitles.append(
+                {
+                    "start": round(start_t, 3),
+                    "end": round(end_t, 3),
+                    "text": cue["spoken"].strip(),
+                }
+            )
+
+        cursor = end_t
+
+    out_mp3.write_bytes(bytes(combined_mp3))
+    total_dur = mp3_duration_seconds(bytes(combined_mp3))
     if cue_ranges:
         cue_ranges[0]["start"] = 0.0
-        for i in range(len(cue_ranges) - 1):
-            cue_ranges[i]["end"] = cue_ranges[i + 1]["start"]
         cue_ranges[-1]["end"] = round(total_dur, 3)
 
-    return cue_ranges
+    print(
+        f"✓ {mod_id}: {out_mp3.stat().st_size // 1024} KB, "
+        f"{total_dur:.1f}s, {len(all_subtitles)} sentences, {len(cue_ranges)} cues",
+        flush=True,
+    )
+    return {
+        "duration": round(total_dur, 3),
+        "cues": cue_ranges,
+        "subtitles": all_subtitles,
+    }
 
 
 async def main():
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     modules = load_modules_from_js()
+    sem = asyncio.Semaphore(6)
     timings = {}
     for mod in modules:
-        timings[mod["id"]] = await synthesize_module(mod)
+        timings[mod["id"]] = await synthesize_module(mod, sem)
 
     banner = (
-        "// Auto-generated by scripts/generate_audio.py — exact edge-tts timings.\n"
+        "// Auto-generated by scripts/generate_audio.py — exact per-cue edge-tts timings.\n"
         f"window.COURSE_TIMINGS = {json.dumps(timings, indent=2)};\n"
     )
     TIMINGS_FILE.write_text(banner, encoding="utf-8")
-    print(f"\nWrote timings to {TIMINGS_FILE}")
+    print(f"\nWrote timings to {TIMINGS_FILE}", flush=True)
 
 
 if __name__ == "__main__":

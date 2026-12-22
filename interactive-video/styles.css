@@ -694,6 +694,15 @@ body { overflow-x: clip; }
   color: var(--code-text);
   overflow-x: auto;
 }
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
 
 .vis-snapshot-grid {
   display: grid;
@@ -2255,3 +2264,345 @@ kbd {
   .dim-cards { grid-template-columns: 1fr; }
   .vis-pipeline { grid-template-columns: 1fr; }
 }
+
+/* =========================================================================
+   Mobile Landscape (Rotated Phone — Short Viewport Height)
+   Ensures video stage never pushes controls off-screen and un-fixes bottom tabs
+   ========================================================================= */
+@media (orientation: landscape) and (max-height: 540px) {
+  .app-shell {
+    padding: max(4px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 6px;
+  }
+
+  .topbar {
+    position: static;
+    padding: 4px 0 6px;
+    gap: 8px;
+  }
+  .brand-logo { width: 28px; height: 28px; flex: 0 0 28px; }
+  .brand h1 { font-size: 15px; }
+  .brand p, .version-pill, .course-meter { display: none; }
+  .stat-pill { min-height: 28px; padding: 4px 8px; font-size: 11px; }
+  .icon-chip { height: 28px; padding: 0 8px; font-size: 11.5px; }
+
+  .workspace { gap: 10px; }
+  .player-col { gap: 6px; }
+
+  /* Keep mode tabs inline above the stage instead of fixed over bottom controls */
+  .mode-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .mode-tabs {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    display: inline-flex;
+    grid-template-columns: none;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    box-shadow: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mode-tabs::-webkit-scrollbar { display: none; }
+  .mode-tab {
+    flex-direction: row;
+    gap: 4px;
+    padding: 4px 8px;
+    min-height: 28px;
+    font-size: 11.5px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .mode-tab.active::before { display: none; }
+  .mode-tab .tab-count { position: static; font-size: 9.5px; padding: 0 5px; }
+  .tab-label-full { display: none; }
+  .tab-label-short { display: inline !important; }
+
+  .stage-meta {
+    width: auto;
+    padding: 4px 8px;
+    border-radius: 8px;
+    gap: 6px;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .stage-module-trigger {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 2px 6px;
+    margin: 0;
+    min-height: 24px;
+  }
+  .stage-module-tag {
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stage-module-title { display: none; }
+  #waveform-canvas { width: 38px; height: 16px; }
+
+  /* Fit stage inside landscape viewport so controls bar stays immediately visible */
+  .video-stage {
+    min-height: 170px;
+    height: calc(100dvh - 118px);
+    max-height: calc(100dvh - 104px);
+    aspect-ratio: auto;
+    border-radius: 10px;
+  }
+  .video-stage.overlay-active {
+    height: auto;
+    max-height: none;
+    min-height: 240px;
+  }
+  .scene-content {
+    padding: 10px 14px 6px;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+  .scene-headline { font-size: clamp(16px, 2.5vw, 20px); line-height: 1.2; }
+  .vis-pipeline { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+  .vis-pipe-step { padding: 7px 8px; }
+  .vis-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .vis-hazard-card { padding: 8px 10px; gap: 8px; }
+  .vis-diagram-card { padding: 7px 9px; }
+  .arch-svg { min-width: 0; max-height: 145px; }
+  .scene-cta-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .beat-counter { text-align: left; font-size: 11px; }
+  .inline-lab-btn { width: auto; min-height: 28px; padding: 4px 10px; font-size: 11.5px; }
+
+  .subtitle-bar { padding: 3px 10px 6px; }
+  .subtitle-text { font-size: 12px; line-height: 1.35; padding: 5px 10px; }
+  .big-play-circle { width: 48px; height: 48px; }
+  .big-play-title { font-size: 17px; }
+  .big-play-caption { font-size: 11.5px; }
+
+  /* Always-visible sticky single-row controls bar at bottom of rotated phone */
+  .controls-panel {
+    position: sticky;
+    bottom: 0;
+    z-index: 45;
+    padding: 6px 10px max(6px, env(safe-area-inset-bottom));
+    border-radius: 10px;
+    gap: 5px;
+    box-shadow: 0 -2px 14px rgba(27, 26, 24, 0.12);
+  }
+  .timeline-wrap { padding: 3px 0 1px; }
+  .controls-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .controls-row::-webkit-scrollbar { display: none; }
+
+  .ctrl-transport {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    flex-shrink: 0;
+  }
+  .ctrl-transport .ctrl-btn { width: auto; height: 32px; min-width: 30px; padding: 0 7px; font-size: 11.5px; border-radius: 7px; }
+  .ctrl-transport .ctrl-btn.primary { width: 38px; height: 32px; border-radius: 8px; }
+  .ctrl-transport .time-label { margin-left: 4px; margin-top: 0; font-size: 11px; white-space: nowrap; }
+  .ctrl-beat-btn { display: inline-flex; }
+  .mobile-beat-btn { display: none !important; }
+  .ctrl-txt { display: none; }
+
+  .ctrl-utility {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    width: auto;
+    padding-top: 0;
+    border-top: none;
+    flex-shrink: 0;
+  }
+  .ctrl-utility .ctrl-btn,
+  .ctrl-utility .ctrl-select {
+    flex: 0 0 auto;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    border-radius: 7px;
+  }
+  .ctrl-utility .ctrl-select { min-width: 54px; padding: 0 4px; }
+  .ctrl-utility .mixer-anchor { flex: 0 0 auto; }
+
+  .mixer-popover {
+    position: fixed;
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    width: 240px;
+    padding: 12px;
+    z-index: 95;
+  }
+  .toast { bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+
+/* =========================================================================
+   Fullscreen Mode (Native :fullscreen + iOS-safe .pseudo-fullscreen)
+   Wraps BOTH #video-stage AND .controls-panel so controls are always visible
+   ========================================================================= */
+.player-col:fullscreen,
+.player-col:-webkit-full-screen,
+.player-col.pseudo-fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  background: var(--bg);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.player-col.pseudo-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+
+.player-col:fullscreen:not(.overlay-active) .mode-bar,
+.player-col:-webkit-full-screen:not(.overlay-active) .mode-bar,
+.player-col.pseudo-fullscreen:not(.overlay-active) .mode-bar {
+  display: none;
+}
+
+.player-col:fullscreen .video-stage,
+.player-col:-webkit-full-screen .video-stage,
+.player-col.pseudo-fullscreen .video-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.player-col:fullscreen .controls-panel,
+.player-col:-webkit-full-screen .controls-panel,
+.player-col.pseudo-fullscreen .controls-panel {
+  position: relative;
+  bottom: auto;
+  flex: 0 0 auto;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  gap: 6px;
+}
+
+.player-col:fullscreen .controls-row,
+.player-col:-webkit-full-screen .controls-row,
+.player-col.pseudo-fullscreen .controls-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+}
+.player-col:fullscreen .ctrl-transport,
+.player-col:-webkit-full-screen .ctrl-transport,
+.player-col.pseudo-fullscreen .ctrl-transport {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  flex-shrink: 0;
+}
+.player-col:fullscreen .ctrl-transport .ctrl-btn,
+.player-col:-webkit-full-screen .ctrl-transport .ctrl-btn,
+.player-col.pseudo-fullscreen .ctrl-transport .ctrl-btn {
+  width: auto;
+  height: 34px;
+  min-width: 32px;
+  padding: 0 8px;
+}
+.player-col:fullscreen .ctrl-transport .ctrl-btn.primary,
+.player-col:-webkit-full-screen .ctrl-transport .ctrl-btn.primary,
+.player-col.pseudo-fullscreen .ctrl-transport .ctrl-btn.primary {
+  width: 40px;
+  height: 34px;
+}
+.player-col:fullscreen .ctrl-transport .time-label,
+.player-col:-webkit-full-screen .ctrl-transport .time-label,
+.player-col.pseudo-fullscreen .ctrl-transport .time-label {
+  margin-left: 4px;
+  margin-top: 0;
+  white-space: nowrap;
+}
+.player-col:fullscreen .ctrl-utility,
+.player-col:-webkit-full-screen .ctrl-utility,
+.player-col.pseudo-fullscreen .ctrl-utility {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  padding-top: 0;
+  border-top: none;
+  flex-shrink: 0;
+}
+.player-col:fullscreen .ctrl-utility .ctrl-btn,
+.player-col:-webkit-full-screen .ctrl-utility .ctrl-btn,
+.player-col.pseudo-fullscreen .ctrl-utility .ctrl-btn,
+.player-col:fullscreen .ctrl-utility .ctrl-select,
+.player-col:-webkit-full-screen .ctrl-utility .ctrl-select,
+.player-col.pseudo-fullscreen .ctrl-utility .ctrl-select {
+  flex: 0 0 auto;
+  height: 34px;
+  min-width: 34px;
+}
+.player-col:fullscreen .ctrl-beat-btn,
+.player-col:-webkit-full-screen .ctrl-beat-btn,
+.player-col.pseudo-fullscreen .ctrl-beat-btn {
+  display: inline-flex;
+}
+.player-col:fullscreen .mobile-beat-btn,
+.player-col:-webkit-full-screen .mobile-beat-btn,
+.player-col.pseudo-fullscreen .mobile-beat-btn {
+  display: none !important;
+}
+.player-col:fullscreen .mixer-popover,
+.player-col:-webkit-full-screen .mixer-popover,
+.player-col.pseudo-fullscreen .mixer-popover {
+  position: fixed;
+  left: auto;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  z-index: 95;
+}
+
+

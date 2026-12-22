@@ -216,5 +216,163 @@ window.DIAGRAMS = {
         <rect x="682" y="172" width="102" height="56" rx="7" fill="var(--svg-node-bg)" stroke="var(--good)"/><text x="733" y="197" text-anchor="middle" fill="var(--good)" font-size="11" font-weight="600">Celery</text><text x="733" y="213" text-anchor="middle" fill="var(--svg-muted)" font-size="9">Idempotent</text>
       </svg>
     `
+  },
+
+  "deadlock-order": {
+    title: "Multi-SKU Cart Deadlock vs Canonical Lock Ordering (Ch 5)",
+    caption: "Sorting cart SKUs by (sku_id, warehouse_id) before SELECT FOR UPDATE eliminates circular lock waits.",
+    svg: `
+      <svg viewBox="0 0 820 265" class="arch-svg" xmlns="http://www.w3.org/2000/svg">
+        <!-- Top Row: Deadlock -->
+        <rect x="18" y="14" width="784" height="110" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)"/>
+        <text x="36" y="35" fill="var(--danger)" font-size="11" font-weight="700">UNSORTED CART LOCKS → POSTGRESQL DEADLOCK (40P01)</text>
+
+        <rect x="38" y="50" width="142" height="58" rx="7" fill="var(--svg-node-bg)" stroke="var(--slate-blue)"/>
+        <text x="109" y="73" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="600">TXN A [SKU-1, 2]</text>
+        <text x="109" y="91" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">Locks SKU-1 first</text>
+
+        <rect x="275" y="46" width="118" height="30" rx="6" fill="var(--svg-node-bg)" stroke="var(--good)"/>
+        <text x="334" y="65" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="600">Row: SKU-1 (A)</text>
+
+        <rect x="275" y="84" width="118" height="30" rx="6" fill="var(--svg-node-bg)" stroke="var(--warn)"/>
+        <text x="334" y="103" text-anchor="middle" fill="var(--warn)" font-size="10.5" font-weight="600">Row: SKU-2 (B)</text>
+
+        <rect x="490" y="50" width="142" height="58" rx="7" fill="var(--svg-node-bg)" stroke="var(--plum)"/>
+        <text x="561" y="73" text-anchor="middle" fill="var(--svg-text)" font-size="11.5" font-weight="600">TXN B [SKU-2, 1]</text>
+        <text x="561" y="91" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">Locks SKU-2 first</text>
+
+        <path class="svg-flow" d="M 182 66 L 272 60" stroke="var(--good)"/>
+        <path class="svg-flow" d="M 182 88 L 272 98" stroke="var(--danger)" stroke-dasharray="4 3"/>
+        <path class="svg-flow" d="M 488 94 L 396 98" stroke="var(--warn)"/>
+        <path class="svg-flow" d="M 488 68 L 396 60" stroke="var(--danger)" stroke-dasharray="4 3"/>
+
+        <rect x="652" y="50" width="134" height="58" rx="7" fill="var(--svg-node-bg)" stroke="var(--danger)" stroke-width="1.6"/>
+        <text x="719" y="74" text-anchor="middle" fill="var(--danger)" font-size="11" font-weight="700">CYCLE WAIT</text>
+        <text x="719" y="92" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">DB aborts 1 txn</text>
+
+        <!-- Bottom Row: Canonical Ordering -->
+        <rect x="18" y="138" width="784" height="112" rx="10" fill="var(--good-soft)" stroke="var(--good-border)"/>
+        <text x="36" y="159" fill="var(--good)" font-size="11" font-weight="700">CANONICAL ORDER: ORDER BY (sku_id, warehouse_id) ASC → ZERO DEADLOCKS</text>
+
+        <rect x="38" y="174" width="150" height="58" rx="7" fill="var(--svg-node-bg)" stroke="var(--accent)"/>
+        <text x="113" y="197" text-anchor="middle" fill="var(--svg-text)" font-size="11" font-weight="600">Both Sort First</text>
+        <text x="113" y="215" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">A &amp; B → [SKU-1, SKU-2]</text>
+
+        <path class="svg-flow" d="M 190 203 L 246 203" stroke="var(--good)"/>
+
+        <rect x="248" y="174" width="160" height="58" rx="7" fill="var(--svg-node-bg)" stroke="var(--good)" stroke-width="1.5"/>
+        <text x="328" y="197" text-anchor="middle" fill="var(--good)" font-size="11" font-weight="600">1. A Locks SKU-1</text>
+        <text x="328" y="215" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">B waits cleanly on SKU-1</text>
+
+        <path class="svg-flow" d="M 410 203 L 456 203" stroke="var(--good)"/>
+
+        <rect x="458" y="174" width="154" height="58" rx="7" fill="var(--svg-node-bg)" stroke="var(--good)"/>
+        <text x="535" y="197" text-anchor="middle" fill="var(--good)" font-size="11" font-weight="600">2. A Locks SKU-2</text>
+        <text x="535" y="215" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">Commits &amp; releases both</text>
+
+        <path class="svg-flow" d="M 614 203 L 650 203" stroke="var(--slate-blue)"/>
+
+        <rect x="652" y="174" width="134" height="58" rx="7" fill="var(--svg-node-bg)" stroke="var(--slate-blue)"/>
+        <text x="719" y="197" text-anchor="middle" fill="var(--slate-blue)" font-size="11" font-weight="600">3. B Proceeds</text>
+        <text x="719" y="215" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">No circular wait!</text>
+      </svg>
+    `
+  },
+
+  "reconciliation-3way": {
+    title: "3-Way Payment & Settlement Reconciliation (Ch 8)",
+    caption: "Nightly jobs match Internal Ledger ↔ Gateway Transactions ↔ Bank Payouts to surface silent financial drift.",
+    svg: `
+      <svg viewBox="0 0 820 260" class="arch-svg" xmlns="http://www.w3.org/2000/svg">
+        <!-- Three Sources -->
+        <rect x="24" y="22" width="220" height="72" rx="8" fill="var(--svg-node-bg)" stroke="var(--slate-blue)" stroke-width="1.5"/>
+        <text x="134" y="49" text-anchor="middle" fill="var(--slate-blue)" font-size="12" font-weight="700">1. Internal SQL Ledger</text>
+        <text x="134" y="68" text-anchor="middle" fill="var(--svg-muted)" font-size="10">PaymentAttempt · Refund rows</text>
+        <text x="134" y="83" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">Expected gross &amp; order links</text>
+
+        <rect x="300" y="22" width="220" height="72" rx="8" fill="var(--svg-node-bg)" stroke="var(--warn)" stroke-width="1.5"/>
+        <text x="410" y="49" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">2. Gateway Txn Report</text>
+        <text x="410" y="68" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Captures · Fees · Chargebacks</text>
+        <text x="410" y="83" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">Provider source of truth</text>
+
+        <rect x="576" y="22" width="220" height="72" rx="8" fill="var(--svg-node-bg)" stroke="var(--good)" stroke-width="1.5"/>
+        <text x="686" y="49" text-anchor="middle" fill="var(--good)" font-size="12" font-weight="700">3. Bank Settlement</text>
+        <text x="686" y="68" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Net payout deposited (T+2)</text>
+        <text x="686" y="83" text-anchor="middle" fill="var(--svg-muted)" font-size="9.5">Gross − Fees − Refunds − Disputes</text>
+
+        <path class="svg-flow" d="M 246 58 L 298 58" stroke="var(--slate-blue)"/>
+        <path class="svg-flow" d="M 522 58 L 574 58" stroke="var(--warn)"/>
+        <path class="svg-flow" d="M 134 96 L 340 144" stroke="var(--slate-blue)"/>
+        <path class="svg-flow" d="M 410 96 L 410 140" stroke="var(--warn)"/>
+        <path class="svg-flow" d="M 686 96 L 480 144" stroke="var(--good)"/>
+
+        <!-- Reconciliation Engine -->
+        <rect x="240" y="142" width="340" height="36" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="410" y="164" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">Scheduled Reconciliation Worker (Match by provider_ref)</text>
+
+        <!-- 4 Exception Buckets -->
+        <rect x="24" y="196" width="182" height="48" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)"/>
+        <text x="115" y="216" text-anchor="middle" fill="var(--danger)" font-size="10.5" font-weight="600">Missed Webhook</text>
+        <text x="115" y="233" text-anchor="middle" fill="var(--svg-muted)" font-size="9.2">Captured at gateway, PENDING in DB</text>
+
+        <rect x="220" y="196" width="182" height="48" rx="7" fill="var(--warn-soft)" stroke="var(--warn)"/>
+        <text x="311" y="216" text-anchor="middle" fill="var(--warn)" font-size="10.5" font-weight="600">Manual Gateway Refund</text>
+        <text x="311" y="233" text-anchor="middle" fill="var(--svg-muted)" font-size="9.2">Refunded in dashboard, not in app</text>
+
+        <rect x="416" y="196" width="182" height="48" rx="7" fill="var(--warn-soft)" stroke="var(--warn)"/>
+        <text x="507" y="216" text-anchor="middle" fill="var(--warn)" font-size="10.5" font-weight="600">Fee / FX Mismatch</text>
+        <text x="507" y="233" text-anchor="middle" fill="var(--svg-muted)" font-size="9.2">Net payout differs from expected</text>
+
+        <rect x="612" y="196" width="184" height="48" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)"/>
+        <text x="704" y="216" text-anchor="middle" fill="var(--danger)" font-size="10.5" font-weight="600">Silent Chargeback</text>
+        <text x="704" y="233" text-anchor="middle" fill="var(--svg-muted)" font-size="9.2">Bank pulled funds + dispute fee</text>
+      </svg>
+    `
+  },
+
+  "idempotency-flow": {
+    title: "HTTP Idempotency-Key Request Lifecycle (Ch 15)",
+    caption: "UNIQUE(user_id, key) + request hash + in-flight status prevent duplicate orders across double-clicks & retries.",
+    svg: `
+      <svg viewBox="0 0 820 260" class="arch-svg" xmlns="http://www.w3.org/2000/svg">
+        <!-- Client Request -->
+        <rect x="18" y="92" width="150" height="74" rx="8" fill="var(--svg-node-bg)" stroke="var(--slate-blue)" stroke-width="1.5"/>
+        <text x="93" y="118" text-anchor="middle" fill="var(--slate-blue)" font-size="11.5" font-weight="700">POST /orders</text>
+        <text x="93" y="136" text-anchor="middle" fill="var(--svg-text)" font-size="9.5">Idempotency-Key: k1</text>
+        <text x="93" y="152" text-anchor="middle" fill="var(--svg-muted)" font-size="9">SHA-256(payload)</text>
+
+        <path class="svg-flow" d="M 170 129 L 216 129" stroke="var(--slate-blue)"/>
+
+        <!-- DB Gate -->
+        <rect x="218" y="76" width="174" height="106" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="305" y="102" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">INSERT Idempotency</text>
+        <text x="305" y="121" text-anchor="middle" fill="var(--svg-text)" font-size="9.8">UNIQUE(user_id, key)</text>
+        <text x="305" y="140" text-anchor="middle" fill="var(--svg-muted)" font-size="9.2">Stores hash + status +</text>
+        <text x="305" y="156" text-anchor="middle" fill="var(--svg-muted)" font-size="9.2">cached response JSON</text>
+
+        <!-- 4 Branches -->
+        <path class="svg-flow" d="M 394 94 L 468 42" stroke="var(--good)"/>
+        <path class="svg-flow" d="M 394 116 L 468 102" stroke="var(--slate-blue)"/>
+        <path class="svg-flow" d="M 394 142 L 468 162" stroke="var(--warn)"/>
+        <path class="svg-flow" d="M 394 166 L 468 222" stroke="var(--danger)"/>
+
+        <rect x="470" y="18" width="332" height="48" rx="7" fill="var(--good-soft)" stroke="var(--good)"/>
+        <text x="484" y="38" fill="var(--good)" font-size="11" font-weight="700">1. New Key → INSERT IN_PROGRESS</text>
+        <text x="484" y="54" fill="var(--svg-text)" font-size="9.5">Create Order, save response, mark COMPLETED → 201</text>
+
+        <rect x="470" y="78" width="332" height="48" rx="7" fill="var(--svg-node-bg)" stroke="var(--slate-blue)"/>
+        <text x="484" y="98" fill="var(--slate-blue)" font-size="11" font-weight="700">2. Exists (COMPLETED + Same Hash)</text>
+        <text x="484" y="114" fill="var(--svg-text)" font-size="9.5">Safe retry: replay stored 201 Order without re-running</text>
+
+        <rect x="470" y="138" width="332" height="48" rx="7" fill="var(--warn-soft)" stroke="var(--warn)"/>
+        <text x="484" y="158" fill="var(--warn)" font-size="11" font-weight="700">3. Exists (IN_PROGRESS — Double-Click!)</text>
+        <text x="484" y="174" fill="var(--svg-text)" font-size="9.5">Return 409 Conflict (Retry-After) — never run twice</text>
+
+        <rect x="470" y="198" width="332" height="48" rx="7" fill="var(--danger-soft)" stroke="var(--danger)"/>
+        <text x="484" y="218" fill="var(--danger)" font-size="11" font-weight="700">4. Exists (Different Payload Hash)</text>
+        <text x="484" y="234" fill="var(--svg-text)" font-size="9.5">Reject 422 Unprocessable — client reused key wrongly</text>
+      </svg>
+    `
   }
 };
+

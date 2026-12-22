@@ -235,8 +235,8 @@
               <div class="vis-hazard-card anim-slide" style="animation-delay:${i * 65}ms">
                 <div class="vis-icon">${String(i + 1).padStart(2, "0")}</div>
                 <div>
-                  <div class="vis-card-title">${it.title}</div>
-                  <div class="vis-card-desc">${it.desc}</div>
+                  <div class="vis-card-title">${formatInlineCode(it.title)}</div>
+                  <div class="vis-card-desc">${formatInlineCode(it.desc)}</div>
                 </div>
               </div>`
               )
@@ -250,7 +250,7 @@
             ${cue.items
               .map(
                 (txt, i) =>
-                  `<div class="vis-pill anim-pop" style="animation-delay:${i * 35}ms">${txt}</div>`
+                  `<div class="vis-pill anim-pop" style="animation-delay:${i * 35}ms">${formatInlineCode(txt)}</div>`
               )
               .join("")}
           </div>`;
@@ -263,10 +263,10 @@
               .map(
                 (p, i) => `
               <div class="vis-compare-row anim-slide" style="animation-delay:${i * 70}ms">
-                <div class="vis-cmp-left">${p.left}</div>
+                <div class="vis-cmp-left">${formatInlineCode(p.left)}</div>
                 <div class="vis-cmp-vs">≠</div>
-                <div class="vis-cmp-right">${p.right}</div>
-                <div class="vis-cmp-note">${p.note}</div>
+                <div class="vis-cmp-right">${formatInlineCode(p.right)}</div>
+                <div class="vis-cmp-note">${formatInlineCode(p.note)}</div>
               </div>`
               )
               .join("")}
@@ -283,7 +283,7 @@
                   .map(
                     (r, i) =>
                       `<tr class="anim-fade" style="animation-delay:${i * 65}ms">${r
-                        .map((cell, ci) => `<td class="${ci === 0 ? "mono accent-text" : ""}">${cell}</td>`)
+                        .map((cell, ci) => `<td class="${ci === 0 ? "mono accent-text" : ""}">${formatInlineCode(cell)}</td>`)
                         .join("")}</tr>`
                   )
                   .join("")}
@@ -300,8 +300,8 @@
                 (ln, i) => `
               <div class="vis-formula-row ${ln.highlight ? "highlight" : ""} anim-slide" style="animation-delay:${i * 65}ms">
                 <span class="vis-op">${ln.op}</span>
-                <strong class="vis-flbl">${ln.label}</strong>
-                <span class="vis-fdet">${ln.detail}</span>
+                <strong class="vis-flbl">${formatInlineCode(ln.label)}</strong>
+                <span class="vis-fdet">${formatInlineCode(ln.detail)}</span>
               </div>`
               )
               .join("")}
@@ -324,13 +324,13 @@
             <div class="vis-snap-card mutable anim-slide">
               <div class="vis-snap-badge">MUTABLE</div>
               <h4>${cue.leftTitle}</h4>
-              <ul>${cue.leftItems.map((x) => `<li>${x}</li>`).join("")}</ul>
+              <ul>${cue.leftItems.map((x) => `<li>${formatInlineCode(x)}</li>`).join("")}</ul>
             </div>
             <div class="vis-snap-arrow"><span class="snap-arrow-h">Snapshot →</span><span class="snap-arrow-v">Snapshot ↓</span></div>
             <div class="vis-snap-card immutable anim-slide" style="animation-delay:90ms">
               <div class="vis-snap-badge good">IMMUTABLE</div>
               <h4>${cue.rightTitle}</h4>
-              <ul>${cue.rightItems.map((x) => `<li>${x}</li>`).join("")}</ul>
+              <ul>${cue.rightItems.map((x) => `<li>${formatInlineCode(x)}</li>`).join("")}</ul>
             </div>
           </div>`;
         break;
@@ -360,7 +360,7 @@
                 (ly, i) => `
               <div class="vis-layer anim-slide" style="animation-delay:${i * 70}ms;border-left:3px solid ${mapSemanticColor(ly.color)}">
                 <strong style="color:${mapSemanticColor(ly.color)}">${ly.name}</strong>
-                <span>${ly.desc}</span>
+                <span>${formatInlineCode(ly.desc)}</span>
               </div>`
               )
               .join("")}
@@ -399,7 +399,7 @@
             .join("")}
         </div>
       </div>
-      <h2 class="scene-headline anim-fade">${cue.headline}</h2>
+      <h2 class="scene-headline anim-fade">${formatInlineCode(cue.headline)}</h2>
       <div class="scene-visual-body">${bodyHtml}</div>
       <div class="scene-cta-bar">
         <span class="beat-counter" id="beat-counter-lbl">Beat ${cueIdx + 1} / ${totalCues} · ${isTouchDevice() ? "Tap stage" : "Click stage"} to ${state.playing ? "pause" : "play"}</span>
@@ -431,7 +431,11 @@
   }
 
   function escapeHtml(s) {
-    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function formatInlineCode(s) {
+    return escapeHtml(s).replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
   }
 
   // -------------------------------------------------------------------------
@@ -479,7 +483,7 @@
         const answered = picked !== undefined;
         return `
           <div class="quiz-card">
-            <div class="quiz-q"><span>Q${qi + 1}.</span> ${q.question}</div>
+            <div class="quiz-q"><span>Q${qi + 1}.</span> ${formatInlineCode(q.question)}</div>
             <div class="quiz-opts">
               ${q.options
                 .map((opt, oi) => {
@@ -488,7 +492,7 @@
                     if (oi === q.correct) cls = "correct";
                     else if (oi === picked) cls = "wrong";
                   }
-                  return `<button class="quiz-opt ${cls}" data-q="${qi}" data-o="${oi}">${opt}</button>`;
+                  return `<button class="quiz-opt ${cls}" data-q="${qi}" data-o="${oi}">${formatInlineCode(opt)}</button>`;
                 })
                 .join("")}
             </div>
@@ -496,7 +500,7 @@
               answered
                 ? `<div class="quiz-exp ${picked === q.correct ? "good" : "warn"}"><strong>${
                     picked === q.correct ? "Correct: " : "Review: "
-                  }</strong>${q.explanation}</div>`
+                  }</strong>${formatInlineCode(q.explanation)}</div>`
                 : ""
             }
           </div>`;
@@ -664,7 +668,7 @@
       <div class="overlay-body notes-body">
         <div class="notes-section">
           <h4>Chapter Highlights</h4>
-          <ul>${mod.notes.map((n) => `<li>${n}</li>`).join("")}</ul>
+          <ul>${mod.notes.map((n) => `<li>${formatInlineCode(n)}</li>`).join("")}</ul>
         </div>
         <div class="notes-section">
           <h4>Full Synchronized Transcript (Click any beat to jump)</h4>
@@ -673,7 +677,7 @@
               .map(
                 (c, i) => `
               <button class="transcript-item" data-cue="${i}">
-                <div class="mono accent-text">${c.tag} — ${c.headline}</div>
+                <div class="mono accent-text">${c.tag} — ${formatInlineCode(c.headline)}</div>
                 <p>${c.spoken}</p>
               </button>`
               )
@@ -1402,13 +1406,74 @@
       if (e.target === elShortcutsModal) toggleShortcuts();
     };
 
-    $("btn-fullscreen").onclick = () => {
-      if (!document.fullscreenElement) {
-        elStage.requestFullscreen && elStage.requestFullscreen();
-      } else {
-        document.exitFullscreen && document.exitFullscreen();
+    const ENTER_FS_SVG = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+    const EXIT_FS_SVG = '<svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+    const elFsBtn = $("btn-fullscreen");
+
+    const getNativeFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+    const isPseudoFs = () => Boolean(elPlayerCol && elPlayerCol.classList.contains("pseudo-fullscreen"));
+    const isAnyFullscreen = () => Boolean(getNativeFsEl() || isPseudoFs());
+
+    const syncFullscreenUI = () => {
+      const active = isAnyFullscreen();
+      if (elFsBtn) {
+        elFsBtn.innerHTML = active ? EXIT_FS_SVG : ENTER_FS_SVG;
+        elFsBtn.classList.toggle("active", active);
+        elFsBtn.title = active ? "Exit Fullscreen (F)" : "Fullscreen (F)";
+        elFsBtn.setAttribute("aria-label", active ? "Exit Fullscreen" : "Fullscreen");
+      }
+      if (!active && (!elSidebar || !elSidebar.classList.contains("drawer-open"))) {
+        document.body.classList.remove("drawer-lock");
       }
     };
+
+    const enterPseudoFs = () => {
+      if (!elPlayerCol) return;
+      elPlayerCol.classList.add("pseudo-fullscreen");
+      document.body.classList.add("drawer-lock");
+      syncFullscreenUI();
+    };
+    const exitPseudoFs = () => {
+      if (!elPlayerCol) return;
+      elPlayerCol.classList.remove("pseudo-fullscreen");
+      syncFullscreenUI();
+    };
+
+    if (elFsBtn) {
+      elFsBtn.onclick = () => {
+        const target = elPlayerCol || elStage;
+        if (!isAnyFullscreen()) {
+          const fsEnabled = document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+          const req = fsEnabled && target && (target.requestFullscreen || target.webkitRequestFullscreen);
+          if (req) {
+            const ensureEntered = () => {
+              if (!isAnyFullscreen()) enterPseudoFs();
+            };
+            try {
+              const res = req.call(target);
+              if (res && typeof res.then === "function") {
+                res.then(() => setTimeout(ensureEntered, 60)).catch(() => enterPseudoFs());
+              } else {
+                setTimeout(ensureEntered, 120);
+              }
+            } catch {
+              enterPseudoFs();
+            }
+          } else {
+            enterPseudoFs();
+          }
+        } else if (getNativeFsEl()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) exit.call(document);
+        } else {
+          exitPseudoFs();
+        }
+        sound.playSfx("click");
+      };
+    }
+
+    document.addEventListener("fullscreenchange", syncFullscreenUI);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
 
     document.querySelectorAll(".mode-tab").forEach((btn) => {
       btn.onclick = () => switchMode(btn.dataset.mode);
@@ -1418,6 +1483,10 @@
     window.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
       if (e.key === "Escape") {
+        if (isPseudoFs()) {
+          exitPseudoFs();
+          return;
+        }
         if (elDiagramModal && !elDiagramModal.classList.contains("hidden")) {
           closeDiagramModal();
           return;
