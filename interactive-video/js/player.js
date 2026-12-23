@@ -462,6 +462,34 @@
   }
 
   function renderQuizPanel(mod) {
+    function buildCardHtml(q, qi) {
+      const key = `${mod.id}-${qi}`;
+      const picked = state.quizAnswers[key];
+      const answered = picked !== undefined;
+      return `
+        <div class="quiz-q"><span>Q${qi + 1}.</span> ${formatInlineCode(q.question)}</div>
+        <div class="quiz-opts">
+          ${q.options
+            .map((opt, oi) => {
+              let cls = "";
+              if (answered) {
+                if (oi === q.correct) cls = "correct";
+                else if (oi === picked) cls = "wrong";
+              }
+              return `<button type="button" class="quiz-opt ${cls}" data-q="${qi}" data-o="${oi}">${formatInlineCode(opt)}</button>`;
+            })
+            .join("")}
+        </div>
+        ${
+          answered
+            ? `<div class="quiz-exp ${picked === q.correct ? "good" : "warn"}"><strong>${
+                picked === q.correct ? "Correct: " : "Review: "
+              }</strong>${formatInlineCode(q.explanation)}</div>`
+            : ""
+        }
+      `;
+    }
+
     elQuizOverlay.innerHTML = `
       <div class="overlay-header">
         <div>
@@ -469,55 +497,29 @@
           <h3>${mod.title} — Checkpoint Quiz</h3>
         </div>
         <div class="overlay-actions">
-          <button class="pill-btn" id="quiz-back-video">← Back to Walkthrough</button>
-          ${state.modIdx < modules.length - 1 ? `<button class="pill-btn accent" id="quiz-next-mod">Next Module →</button>` : ""}
+          <button type="button" class="pill-btn" id="quiz-back-video">← Back to Walkthrough</button>
+          ${state.modIdx < modules.length - 1 ? `<button type="button" class="pill-btn accent" id="quiz-next-mod">Next Module →</button>` : ""}
         </div>
       </div>
-      <div class="overlay-body quiz-list" id="quiz-mount"></div>
+      <div class="overlay-body quiz-list" id="quiz-mount">
+        ${mod.quiz.map((q, qi) => `<div class="quiz-card" data-card-q="${qi}">${buildCardHtml(q, qi)}</div>`).join("")}
+      </div>
     `;
     const mount = elQuizOverlay.querySelector("#quiz-mount");
-    mount.innerHTML = mod.quiz
-      .map((q, qi) => {
-        const key = `${mod.id}-${qi}`;
-        const picked = state.quizAnswers[key];
-        const answered = picked !== undefined;
-        return `
-          <div class="quiz-card">
-            <div class="quiz-q"><span>Q${qi + 1}.</span> ${formatInlineCode(q.question)}</div>
-            <div class="quiz-opts">
-              ${q.options
-                .map((opt, oi) => {
-                  let cls = "";
-                  if (answered) {
-                    if (oi === q.correct) cls = "correct";
-                    else if (oi === picked) cls = "wrong";
-                  }
-                  return `<button class="quiz-opt ${cls}" data-q="${qi}" data-o="${oi}">${formatInlineCode(opt)}</button>`;
-                })
-                .join("")}
-            </div>
-            ${
-              answered
-                ? `<div class="quiz-exp ${picked === q.correct ? "good" : "warn"}"><strong>${
-                    picked === q.correct ? "Correct: " : "Review: "
-                  }</strong>${formatInlineCode(q.explanation)}</div>`
-                : ""
-            }
-          </div>`;
-      })
-      .join("");
-
-    mount.querySelectorAll(".quiz-opt").forEach((btn) => {
-      btn.onclick = () => {
-        const qi = Number(btn.dataset.q);
-        const oi = Number(btn.dataset.o);
-        const key = `${mod.id}-${qi}`;
-        state.quizAnswers[key] = oi;
-        saveProgress();
-        sound.playSfx(oi === mod.quiz[qi].correct ? "success" : "error");
-        renderQuizPanel(mod);
-        updateQuizScore();
-      };
+    mount.addEventListener("click", (e) => {
+      const btn = e.target.closest(".quiz-opt");
+      if (!btn) return;
+      const qi = Number(btn.dataset.q);
+      const oi = Number(btn.dataset.o);
+      const key = `${mod.id}-${qi}`;
+      state.quizAnswers[key] = oi;
+      saveProgress();
+      sound.playSfx(oi === mod.quiz[qi].correct ? "success" : "error");
+      const card = mount.querySelector(`.quiz-card[data-card-q="${qi}"]`);
+      if (card) {
+        card.innerHTML = buildCardHtml(mod.quiz[qi], qi);
+      }
+      updateQuizScore();
     });
 
     elQuizOverlay.querySelector("#quiz-back-video").onclick = () => switchMode("video");
